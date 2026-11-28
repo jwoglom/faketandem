@@ -6,7 +6,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/reqlog"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // logResponse is the body of GET /api/log.

@@ -6,7 +6,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // resetPumpSeconds is where a reset leaves the pump's clock: 2008-01-01, one

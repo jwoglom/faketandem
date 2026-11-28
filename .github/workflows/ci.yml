@@ -133,6 +133,9 @@ jobs:
     - name: Build
       run: go build -v -o faketandem .
 
+    - name: Build the pump without a host (pkg/emulator)
+      run: GOOS=wasip1 GOARCH=wasm go build -tags tinygo -o /dev/null ./pkg/emulator
+
     - name: Test binary exists
       run: |
         if [ -f faketandem ]; then

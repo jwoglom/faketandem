@@ -37,7 +37,7 @@ import (
 	"github.com/jwoglom/faketandem/pkg/reqlog"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // Harness wires the emulator's moving parts to the control API.

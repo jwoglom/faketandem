@@ -10,7 +10,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/jpake"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // jpakeRound1HalfLength is the size of each half of a round-1 message, which

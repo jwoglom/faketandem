@@ -3,7 +3,7 @@ package state
 import (
 	"time"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // One transition, one record.

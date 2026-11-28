@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jwoglom/faketandem/pkg/bluetooth"
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // PacketHeader represents the header of a packet

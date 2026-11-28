@@ -9,7 +9,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // Suspend reasons accepted by POST /api/state/suspend.

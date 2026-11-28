@@ -1,3 +1,5 @@
+//go:build !tinygo
+
 package pumpx2
 
 import (

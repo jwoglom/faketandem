@@ -10,7 +10,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // Clock modes reported and accepted by /api/clock.

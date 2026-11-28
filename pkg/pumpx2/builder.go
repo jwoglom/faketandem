@@ -1,3 +1,5 @@
+//go:build !tinygo
+
 package pumpx2
 
 import (
@@ -8,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 var (

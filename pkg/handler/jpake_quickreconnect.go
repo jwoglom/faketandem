@@ -9,7 +9,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/jpake"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // QuickReconnectJPAKEAuthenticator handles a "quick pair" reconnect: a client

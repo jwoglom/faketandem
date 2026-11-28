@@ -9,7 +9,7 @@ import (
 	"github.com/jwoglom/faketandem/pkg/pumpx2"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // JPAKEAuthenticatorInterface defines the interface for JPAKE authenticators
@@ -38,6 +38,15 @@ var ErrJPAKEQuickPairRejected = errors.New("quick-pair reconnect rejected: no ca
 // pumpX2 jpake-server that gave up (ErrJPAKEServerFailed wraps it). No later
 // round can rescue it, so the link is dropped and the client pairs again.
 var ErrJPAKEHandshakeFailed = errors.New("JPAKE handshake failed")
+
+// ErrJPAKEServerFailed marks a handshake that cannot be completed because
+// pumpX2's jpake-server gave up: it printed its own {"error": ...} envelope,
+// or it died, mid-handshake. It is a distinct sentinel because the recovery is
+// distinct -- nothing this process does can revive that handshake, so the
+// right move is to fail the round immediately, throw the dead server away, and
+// let the client re-pair against a fresh one, rather than sit on a stalled
+// subprocess until the driver's own 30-90 second timeout.
+var ErrJPAKEServerFailed = fmt.Errorf("pumpX2 jpake-server failed mid-handshake: %w", ErrJPAKEHandshakeFailed)
 
 // JPAKESessionManager manages JPAKE authentication sessions
 type JPAKESessionManager struct {

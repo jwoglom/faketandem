@@ -5,7 +5,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/protocol"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // SetFillTubingButton presses (down) or releases the pump's button in fill
