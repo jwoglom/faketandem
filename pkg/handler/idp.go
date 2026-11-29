@@ -9,7 +9,7 @@ import (
 	"github.com/jwoglom/faketandem/pkg/pumpx2"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // The IDP handlers serve the insulin delivery profiles held in state.PumpState. Requests are

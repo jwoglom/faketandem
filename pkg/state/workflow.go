@@ -3,7 +3,7 @@ package state
 import (
 	"fmt"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // WorkflowMode is the cartridge procedure the pump is part-way through. Only one can be open.

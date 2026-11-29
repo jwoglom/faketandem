@@ -12,7 +12,7 @@ import (
 	// Every pumpX2 message type, for the Go codec to parse and build.
 	_ "github.com/jwoglom/faketandem/pkg/pumpx2/messages/all"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // Codec names: which implementation of the pumpX2 message library parses
@@ -28,6 +28,16 @@ const (
 	// live traffic.
 	CodecCompare = "compare"
 )
+
+// Runner is an interface for executing cliparser commands
+type Runner interface {
+	// Parse decodes a message from its raw BLE fragments. rawPacketsHex must be the
+	// original, unstripped fragment bytes (including framing) in receive order --
+	// see PacketBuffer.RawPacketsHex for why the stripped/concatenated payload
+	// alone isn't enough.
+	Parse(btChar string, rawPacketsHex []string) (string, error)
+	Encode(txID int, messageName string, params map[string]interface{}) (string, error)
+}
 
 // Bridge parses and encodes pump messages. The zero value uses the Go codec;
 // NewBridge attaches pumpX2's cliparser.
@@ -66,22 +76,9 @@ func NewBridgeWithCodec(codec, pumpX2Path, mode, gradleCmd, javaCmd, jarPath str
 		return nil, fmt.Errorf("unknown message codec %q", codec)
 	}
 
-	var runner Runner
-	switch {
-	case mode == "gradle":
-		log.Info("Using gradle mode for cliparser")
-		runner = NewGradleRunner(pumpX2Path, gradleCmd)
-	case jarPath != "":
-		log.Infof("Using prebuilt cliparser JAR: %s", jarPath)
-		runner = NewServeRunner(jarPath, javaCmd)
-	default:
-		log.Info("Using JAR mode for cliparser")
-		builtJarPath, err := BuildCliParserJAR(pumpX2Path, gradleCmd)
-		if err != nil {
-			return nil, fmt.Errorf("failed to initialize cliparser JAR: %w", err)
-		}
-		log.Infof("Using cliparser JAR: %s", builtJarPath)
-		runner = NewServeRunner(builtJarPath, javaCmd)
+	runner, err := newCliparserRunner(pumpX2Path, mode, gradleCmd, javaCmd, jarPath)
+	if err != nil {
+		return nil, err
 	}
 
 	return &Bridge{runner: runner, codec: codec, mode: mode}, nil

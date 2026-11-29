@@ -9,7 +9,7 @@ import (
 	"github.com/jwoglom/faketandem/pkg/protocol"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // minStreamDelay keeps a stream message the pump times from a request behind that request's own

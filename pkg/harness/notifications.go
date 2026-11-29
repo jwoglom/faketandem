@@ -7,7 +7,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // notificationBody names one notification of the action's category: by its

@@ -94,7 +94,8 @@ func NormalizeUUID(uuid string) string {
 // Transport is the set of operations the emulator needs from a peripheral-side
 // link to a central. The Linux GATT implementation (*Ble) is the production
 // transport; VirtualTransport is a radio-free TCP implementation used for
-// testing on machines without a BLE adapter.
+// testing on machines without a BLE adapter; HostedTransport is for a program
+// that runs the radio itself.
 type Transport interface {
 	// SetWriteHandler sets the callback invoked when a central writes to a
 	// pump characteristic.
@@ -121,12 +122,6 @@ type Transport interface {
 	GetPairingState() PairingState
 }
 
-// Compile-time assertions that both transports satisfy the interface.
-var (
-	_ Transport = (*Ble)(nil)
-	_ Transport = (*VirtualTransport)(nil)
-)
-
 // RadioController is implemented by transports whose radio can be switched off
 // and back on without tearing the transport down. The virtual transport
 // supports it; the Linux GATT transport does not, so a harness must check the
@@ -138,9 +133,6 @@ type RadioController interface {
 	// RadioEnabled reports whether the radio is on.
 	RadioEnabled() bool
 }
-
-// Compile-time assertion that the virtual transport can control its radio.
-var _ RadioController = (*VirtualTransport)(nil)
 
 // NotifyFilterer is implemented by transports that can be asked to drop
 // individual notification fragments on their way out.
@@ -156,9 +148,6 @@ type NotifyFilterer interface {
 	// that fragment silently, exactly as a lost BLE notification would be.
 	SetNotifyFilter(filter func(charType CharacteristicType, data []byte) bool)
 }
-
-// Compile-time assertion that the virtual transport can filter notifications.
-var _ NotifyFilterer = (*VirtualTransport)(nil)
 
 // ATT MTU bounds.
 //
@@ -209,9 +198,6 @@ type MTUNegotiator interface {
 	SetATTMTU(mtu int) error
 }
 
-// Compile-time assertion that the virtual transport can set its ATT MTU.
-var _ MTUNegotiator = (*VirtualTransport)(nil)
-
 // ErrNoCentral is returned by Notify when no central is attached.
 var ErrNoCentral = errors.New("no central attached")
 
@@ -249,5 +235,3 @@ func SubscriptionName(charType CharacteristicType) string {
 type SubscriptionReporter interface {
 	Subscriptions() []string
 }
-
-var _ SubscriptionReporter = (*VirtualTransport)(nil)

@@ -107,6 +107,35 @@ Flags:
 | `-jpake-mode` | `go` | Pairing: `go` (native EC-JPAKE) or `pumpx2` (pumpX2's `jpake-server` subprocess). |
 | `-pumpx2-jar-path`, `-pumpx2-path`, `-pumpx2-mode`, `-java-cmd`, `-gradle-cmd` | | Where pumpX2 is, for `-message-codec pumpx2`/`compare` and `-jpake-mode pumpx2` only. |
 
+## Inside another program (`pkg/emulator`)
+
+`pkg/emulator` is the pump with nothing around it: its state, the message router, the simulator,
+the request log and the fault registry, over a `bluetooth.Transport`. The faketandem binary builds
+its pump there and adds the HTTP API and the harness. A program with a radio of its own, such as
+firmware with a GATT server, uses `bluetooth.HostedTransport`: it reports what the central does and
+sends what the pump asks.
+
+```go
+transport := bluetooth.NewHosted(radio) // radio: Notify, Disconnect, Advertise
+pump, err := emulator.New(emulator.Options{Transport: transport})
+pump.Attach(nil) // or an emulator.Events, to follow pairing
+pump.Start()
+_ = transport.SetPairingState(bluetooth.PairingStatePairStep1)
+
+// From the host's GATT callbacks:
+transport.CentralConnected(attMTU)
+transport.Subscribed(bluetooth.CharCurrentStatus, true)
+transport.Written(bluetooth.CharCurrentStatus, value) // one write at a time, in order
+transport.CentralDisconnected()
+```
+
+That package and everything under it take the standard library and nothing else, and log through
+`pkg/log`, whose lines the host sends where it likes (`log.SetOutput`; the binary sends them through
+logrus). With the `tinygo` build tag, which TinyGo sets itself, the code that needs a desktop is left
+out: the Linux and virtual transports, pumpX2's cliparser and its jpake-server. `TestCoreStaysPortable`
+and CI's `GOOS=wasip1 GOARCH=wasm go build -tags tinygo ./pkg/emulator` hold it to that. It has not
+been built with TinyGo itself yet.
+
 ## Integration harness API
 
 An automated conformance suite driving a driver against this emulator needs

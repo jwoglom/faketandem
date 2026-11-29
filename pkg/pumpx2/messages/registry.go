@@ -44,6 +44,9 @@ type Class struct {
 	newFn  reflect.Value
 }
 
+// GoType is the Go struct type that implements the class.
+func (c *Class) GoType() reflect.Type { return c.typ }
+
 // IsRequest reports whether the class is a request.
 func (c *Class) IsRequest() bool { return c.Props.Type == Request }
 

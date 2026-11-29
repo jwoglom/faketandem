@@ -10,6 +10,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/jwoglom/faketandem/pkg/api"
 	"github.com/jwoglom/faketandem/pkg/bluetooth"
+	"github.com/jwoglom/faketandem/pkg/emulator"
 	"github.com/jwoglom/faketandem/pkg/handler"
 	"github.com/jwoglom/faketandem/pkg/protocol"
 	"github.com/jwoglom/faketandem/pkg/state"
@@ -111,7 +112,7 @@ func TestDisconnectBroadcastsAuthenticationReset(t *testing.T) {
 	router := handler.NewRouter(nil, pumpState, transport, nil, "go", "", "", "", "", "")
 	reassembler := protocol.NewReassembler(time.Second)
 	defer reassembler.Stop()
-	configureConnectionHandlers(transport, server, router, pumpState, nil, reassembler)
+	emulator.HandleConnections(transport, server, router, pumpState, nil, reassembler)
 	conn := pairingWebsocket(t, server)
 	transport.connectionHandler(false)
 	_ = readPairingEvent(t, conn) // connection state frame

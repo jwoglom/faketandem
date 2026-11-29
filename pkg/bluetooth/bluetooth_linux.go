@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux && !tinygo
 
 package bluetooth
 
@@ -9,15 +9,17 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jwoglom/faketandem/pkg/log"
 	"github.com/paypal/gatt"
 	"github.com/paypal/gatt/linux/cmd"
-	log "github.com/sirupsen/logrus"
 )
 
 const (
 	advTypeSomeUUID16 = 0x02
 	advTypeTxPower    = 0x0A
 )
+
+var _ Transport = (*Ble)(nil)
 
 // Ble represents the Bluetooth Low Energy device
 type Ble struct {

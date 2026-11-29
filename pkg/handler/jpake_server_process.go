@@ -1,3 +1,5 @@
+//go:build !tinygo
+
 package handler
 
 import (
@@ -10,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // jpakeServerProcess drives pumpX2's cliparser "jpake-server" subprocess over
@@ -61,15 +63,6 @@ const jpakeServerStderrTailLines = 200
 // envelope with its packets array is a couple of kilobytes; 1 MiB is far
 // beyond anything legitimate.
 const jpakeServerLineBuffer = 1 << 20
-
-// ErrJPAKEServerFailed marks a handshake that cannot be completed because
-// pumpX2's jpake-server gave up: it printed its own {"error": ...} envelope,
-// or it died, mid-handshake. It is a distinct sentinel because the recovery is
-// distinct -- nothing this process does can revive that handshake, so the
-// right move is to fail the round immediately, throw the dead server away, and
-// let the client re-pair against a fresh one, rather than sit on a stalled
-// subprocess until the driver's own 30-90 second timeout.
-var ErrJPAKEServerFailed = fmt.Errorf("pumpX2 jpake-server failed mid-handshake: %w", ErrJPAKEHandshakeFailed)
 
 // jpakeServerErrorLineRegex matches the JSON envelope jpake-server prints when
 // it gives up: {"error":"..."}. Main.jpakeAuthServer returns that string and

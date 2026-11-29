@@ -1,6 +1,6 @@
 package settings
 
-import log "github.com/sirupsen/logrus"
+import "github.com/jwoglom/faketandem/pkg/log"
 
 // registerConstant is a helper to register a constant-mode default with error logging
 func registerConstant(manager *Manager, name string, value map[string]interface{}) {
