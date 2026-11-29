@@ -12517,14 +12517,33 @@
        "type": "int"
       },
       {
+       "name": "previous",
+       "type": "com.jwoglom.pumpx2.pump.messages.response.currentStatus.ControlIQSleepScheduleResponse$SleepSchedule"
+      },
+      {
+       "name": "updated",
+       "type": "com.jwoglom.pumpx2.pump.messages.response.currentStatus.ControlIQSleepScheduleResponse$SleepSchedule"
+      }
+     ]
+    },
+    {
+     "params": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
        "name": "schedule",
        "type": "com.jwoglom.pumpx2.pump.messages.response.currentStatus.ControlIQSleepScheduleResponse$SleepSchedule"
       },
       {
-       "name": "flag",
-       "type": "int"
+       "name": "changes",
+       "type": "java.util.Set<com.jwoglom.pumpx2.pump.messages.request.control.SetSleepScheduleRequest$ChangeBitmask>"
       }
      ]
+    },
+    {
+     "params": []
     },
     {
      "params": [
@@ -12543,11 +12562,29 @@
      ]
     },
     {
-     "params": []
+     "params": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "schedule",
+       "type": "com.jwoglom.pumpx2.pump.messages.response.currentStatus.ControlIQSleepScheduleResponse$SleepSchedule"
+      },
+      {
+       "name": "flag",
+       "type": "int"
+      }
+     ]
     }
    ],
-   "emptyToString": "SetSleepScheduleRequest[flag=0,rawSchedule=<null>,slot=0,cargo={}]",
+   "emptyToString": "SetSleepScheduleRequest[changeBitmask=<null>,flag=0,rawSchedule=<null>,slot=0,cargo={}]",
    "fields": [
+    {
+     "declaredIn": "request.control.SetSleepScheduleRequest",
+     "name": "changeBitmask",
+     "type": "java.util.Set<com.jwoglom.pumpx2.pump.messages.request.control.SetSleepScheduleRequest$ChangeBitmask>"
+    },
     {
      "declaredIn": "request.control.SetSleepScheduleRequest",
      "name": "flag",
@@ -12986,6 +13023,46 @@
       {
        "name": "totalDailyInsulinUnits",
        "type": "int"
+      },
+      {
+       "name": "changeBitmaskRaw",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "params": [
+      {
+       "name": "enabled",
+       "type": "boolean"
+      },
+      {
+       "name": "weightLbs",
+       "type": "int"
+      },
+      {
+       "name": "totalDailyInsulinUnits",
+       "type": "int"
+      },
+      {
+       "name": "changeBitmask",
+       "type": "java.util.Set<com.jwoglom.pumpx2.pump.messages.request.control.ChangeControlIQSettingsRequest$ChangeBitmask>"
+      }
+     ]
+    },
+    {
+     "params": [
+      {
+       "name": "enabled",
+       "type": "boolean"
+      },
+      {
+       "name": "weightLbs",
+       "type": "int"
+      },
+      {
+       "name": "totalDailyInsulinUnits",
+       "type": "int"
       }
      ]
     },
@@ -13001,8 +13078,18 @@
      "params": []
     }
    ],
-   "emptyToString": "ChangeControlIQSettingsRequest[enabled=false,totalDailyInsulinUnits=0,weightLbs=0,cargo={}]",
+   "emptyToString": "ChangeControlIQSettingsRequest[changeBitmask=<null>,changeBitmaskRaw=0,enabled=false,totalDailyInsulinUnits=0,weightLbs=0,cargo={}]",
    "fields": [
+    {
+     "declaredIn": "request.control.ChangeControlIQSettingsRequest",
+     "name": "changeBitmask",
+     "type": "java.util.Set<com.jwoglom.pumpx2.pump.messages.request.control.ChangeControlIQSettingsRequest$ChangeBitmask>"
+    },
+    {
+     "declaredIn": "request.control.ChangeControlIQSettingsRequest",
+     "name": "changeBitmaskRaw",
+     "type": "int"
+    },
     {
      "declaredIn": "request.control.ChangeControlIQSettingsRequest",
      "name": "enabled",

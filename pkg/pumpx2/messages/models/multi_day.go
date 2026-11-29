@@ -19,24 +19,23 @@ const (
 // MultiDays are the days in pumpX2's declaration order.
 var MultiDays = []MultiDay{Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday}
 
-// MultiDayFromBitmask is pumpX2's MultiDay.fromBitmask, which keeps each day
-// whose bit divides the bitmask rather than each day whose bit is set: 3
-// gives only Monday, and 6 Monday and Tuesday.
+// MultiDayFromBitmask is the days whose bits bitmask sets, in declaration
+// order.
 func MultiDayFromBitmask(bitmask int32) []MultiDay {
 	days := []MultiDay{}
 	for _, d := range MultiDays {
-		if bitmask%int32(d) == 0 {
+		if bitmask&int32(d) != 0 {
 			days = append(days, d)
 		}
 	}
 	return days
 }
 
-// MultiDayToBitmask sums the days' bits.
+// MultiDayToBitmask ORs the days' bits, so a repeated day counts once.
 func MultiDayToBitmask(days ...MultiDay) int32 {
 	var mask int32
 	for _, d := range days {
-		mask += int32(d)
+		mask |= int32(d)
 	}
 	return mask
 }

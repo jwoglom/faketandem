@@ -1,6 +1,8 @@
 package control_test
 
 import (
+	"encoding/hex"
+	"reflect"
 	"testing"
 
 	"github.com/jwoglom/faketandem/pkg/pumpx2/messages"
@@ -31,6 +33,36 @@ func TestChangeControlIQSettingsRequest(t *testing.T) {
 func TestChangeControlIQSettingsRequestReadsALargeTotalDailyInsulinAsNegative(t *testing.T) {
 	if got := control.NewChangeControlIQSettingsRequest(true, 150, 200).TotalDailyInsulinUnits; got != -56 {
 		t.Errorf("200 units read back as %d, want -56", got)
+	}
+}
+
+func TestChangeControlIQSettingsRequestFlagsEnabledByDefault(t *testing.T) {
+	m := control.NewChangeControlIQSettingsRequest(true, 150, 75)
+	if m.ChangeBitmaskRaw != 1 {
+		t.Errorf("change bitmask %d, want 1", m.ChangeBitmaskRaw)
+	}
+	if want := []control.ChangeControlIQSettingsChangeBitmask{control.ChangeControlIQSettingsChangeBitmaskEnabled}; !reflect.DeepEqual(m.ChangeBitmask, want) {
+		t.Errorf("change bitmask %v, want %v", m.ChangeBitmask, want)
+	}
+}
+
+func TestChangeControlIQSettingsRequestChangeBitmaskIsTheLastByte(t *testing.T) {
+	want := []control.ChangeControlIQSettingsChangeBitmask{
+		control.ChangeControlIQSettingsChangeBitmaskWeight, control.ChangeControlIQSettingsChangeBitmaskTotalDailyInsulin,
+	}
+	m := control.NewChangeControlIQSettingsRequestWithBitmask(false, 171, 35, want)
+	if got := hex.EncodeToString(m.Cargo()); got != "00ab00012306" {
+		t.Errorf("cargo %s", got)
+	}
+	if m.ChangeBitmaskRaw != 6 {
+		t.Errorf("change bitmask %d, want 6", m.ChangeBitmaskRaw)
+	}
+	parsed, err := control.NewChangeControlIQSettingsRequestFromCargo(m.Cargo())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(parsed.ChangeBitmask, want) {
+		t.Errorf("parsed change bitmask %v, want %v", parsed.ChangeBitmask, want)
 	}
 }
 
