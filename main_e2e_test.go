@@ -117,7 +117,13 @@ func (p *e2ePump) exchange(char bluetooth.CharacteristicType, uuid, name string,
 	if err != nil {
 		p.t.Fatalf("encode %s: %v", name, err)
 	}
-	for _, fragment := range request.Packets {
+	packets := request.Packets
+	if protocol.IsSignedMessage(name) && len(p.sessionKey) > 0 {
+		if packets, err = protocol.ResignFragmentsHex(packets, p.sessionKey, 1); err != nil {
+			p.t.Fatalf("sign %s: %v", name, err)
+		}
+	}
+	for _, fragment := range packets {
 		p.client.Write(uuid, fragment)
 	}
 	var fragments []string
