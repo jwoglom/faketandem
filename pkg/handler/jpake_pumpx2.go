@@ -419,20 +419,20 @@ func (j *PumpX2JPAKEAuthenticator) processRound3(requestData map[string]interfac
 
 	j.round = 3
 
-	// Extract server nonce from round3 response
-	// pumpX2 v1.8.0+ renamed "deviceKeyNonce" to "nonce"
-	serverNonceHex, ok := j.round3Response["nonce"].(string)
-	if !ok {
-		// Fallback for older pumpX2 versions
-		serverNonceHex, _ = j.round3Response["deviceKeyNonce"].(string)
+	// The nonce is the second of the response's parameters, which the
+	// envelope gives in order and convertServerResponseToParams names.
+	params, err := convertServerResponseToParams(j.round3Response)
+	if err != nil {
+		return nil, err
 	}
-	if nonce, err := hex.DecodeString(serverNonceHex); err == nil {
+	nonceHex, _ := params["nonce"].(string)
+	if nonce, decErr := hex.DecodeString(nonceHex); decErr == nil && len(nonce) > 0 {
 		j.serverNonce = nonce
 	} else {
-		log.Warnf("jpake-server's round 3 nonce %q is not hex: %v", serverNonceHex, err)
+		log.Warnf("jpake-server's round 3 response has no nonce: %v", params["nonce"])
 	}
 
-	return convertServerResponseToParams(j.round3Response)
+	return params, nil
 }
 
 // processRound4 handles round 4
