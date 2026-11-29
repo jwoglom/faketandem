@@ -95,7 +95,10 @@ func (m *APIVersionResponse) Parse(raw []byte) error { ... }
   The exceptions are the CGM status enums: `CGMStatusResponse`, `CgmStatusV2Response` and
   `CGMStatusCResponse` each declare a `SessionState` and a `TransmitterBatteryStatus`, and the last two
   also a `CgmSensorType`. In Go these are `CGMStatusSessionState`, `CgmStatusV2SensorType`,
-  `CGMStatusCTransmitterBatteryStatus` and so on.
+  `CGMStatusCTransmitterBatteryStatus` and so on. Likewise `SetPumpSoundsRequest`,
+  `ChangeControlIQSettingsRequest` and `SetSleepScheduleRequest` each declare a `ChangeBitmask`: the
+  first is `control.ChangeBitmask`, the others `ChangeControlIQSettingsChangeBitmask` and
+  `SetSleepScheduleChangeBitmask`.
 
 ## Checking against pumpX2
 
