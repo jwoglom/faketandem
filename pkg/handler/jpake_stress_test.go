@@ -2,6 +2,8 @@ package handler
 
 import (
 	"bufio"
+	"bytes"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,8 +17,35 @@ import (
 	"time"
 
 	"github.com/jwoglom/faketandem/pkg/bluetooth"
+	"github.com/jwoglom/faketandem/pkg/jpake"
 	"github.com/jwoglom/faketandem/pkg/pumpx2"
 )
+
+// clientSessionKey is the key pumpX2's jpake-client will sign with, from the
+// result it prints: the derived secret and the server's nonce, as
+// PumpStateSupplier.determinePumpAuthKey combines them.
+func clientSessionKey(line string) ([]byte, error) {
+	start := strings.Index(line, "{")
+	if start < 0 {
+		return nil, errors.New("no JSON object")
+	}
+	var result struct {
+		DerivedSecret string `json:"derivedSecret"`
+		ServerNonce   string `json:"serverNonce"`
+	}
+	if err := json.Unmarshal([]byte(line[start:]), &result); err != nil {
+		return nil, err
+	}
+	secret, err := hex.DecodeString(result.DerivedSecret)
+	if err != nil || len(secret) == 0 {
+		return nil, fmt.Errorf("derivedSecret %q is not hex", result.DerivedSecret)
+	}
+	nonce, err := hex.DecodeString(result.ServerNonce)
+	if err != nil || len(nonce) == 0 {
+		return nil, fmt.Errorf("serverNonce %q is not hex", result.ServerNonce)
+	}
+	return jpake.SessionKey(nonce, secret), nil
+}
 
 // This file holds the JPAKE stress harness: it runs the full five-round
 // pairing handshake end to end, many times over and several at once, against
@@ -272,8 +301,12 @@ func driveJPAKEClient(jarPath, pairingCode string, bridge *pumpx2.Bridge, auth J
 			return fmt.Errorf("client produced no derived secret: %w", lerr)
 		}
 		if strings.Contains(line, "derivedSecret") {
-			if !strings.Contains(line, string(secret)) {
-				return fmt.Errorf("client derived a different secret: %s (server: %s)", line, secret)
+			want, kerr := clientSessionKey(line)
+			if kerr != nil {
+				return fmt.Errorf("client result %s: %w", line, kerr)
+			}
+			if !bytes.Equal(secret, want) {
+				return fmt.Errorf("client's session key is %x, the server signs with %x (client: %s)", want, secret, line)
 			}
 			return nil
 		}

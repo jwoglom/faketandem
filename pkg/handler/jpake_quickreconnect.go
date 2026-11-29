@@ -65,7 +65,7 @@ func (j *QuickReconnectJPAKEAuthenticator) processRound3() (map[string]interface
 	}
 
 	j.serverNonce = serverNonce
-	j.sessionKey = jpake.HKDF(serverNonce, j.longTermSecret)
+	j.sessionKey = jpake.SessionKey(serverNonce, j.longTermSecret)
 	j.round = 3
 
 	log.Debug("Quick-pair reconnect: answered round 3 from cached long-term key")
@@ -118,10 +118,8 @@ func (j *QuickReconnectJPAKEAuthenticator) processRound4(requestData map[string]
 	}, nil
 }
 
-// GetSharedSecret returns the long-term secret, matching the convention
-// PumpX2JPAKEAuthenticator uses for its own GetSharedSecret/AuthKey (the
-// per-connection authenticated-message signing key comes from the long-term
-// secret in both paths, not the ephemeral per-connection HKDF session key).
+// GetSharedSecret returns the session's signing key: a new one for each
+// connection, from this connection's round 3 nonce and the long-term secret.
 func (j *QuickReconnectJPAKEAuthenticator) GetSharedSecret() ([]byte, error) {
 	j.mutex.Lock()
 	defer j.mutex.Unlock()
@@ -130,7 +128,7 @@ func (j *QuickReconnectJPAKEAuthenticator) GetSharedSecret() ([]byte, error) {
 		return nil, fmt.Errorf("quick-pair JPAKE not complete, current round: %d", j.round)
 	}
 
-	return j.longTermSecret, nil
+	return j.sessionKey, nil
 }
 
 // GetLongTermSecret returns the cached long-term secret this authenticator

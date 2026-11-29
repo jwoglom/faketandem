@@ -15,6 +15,10 @@ import (
 // JPAKEAuthenticatorInterface defines the interface for JPAKE authenticators
 type JPAKEAuthenticatorInterface interface {
 	ProcessRound(round int, requestData map[string]interface{}) (map[string]interface{}, error)
+	// GetSharedSecret returns the key this connection's signed messages are
+	// signed with, jpake.SessionKey of the round 3 nonce and the derived
+	// secret, which is the key pumpX2 and TandemKit sign their requests with.
+	// Only meaningful once IsComplete().
 	GetSharedSecret() ([]byte, error)
 	// GetLongTermSecret returns the raw JPAKE-derived secret suitable for
 	// caching and reuse by a later quick-pair reconnect (see

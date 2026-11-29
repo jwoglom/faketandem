@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"bytes"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -36,8 +37,11 @@ func TestQuickReconnectJPAKEAuthenticator_FullExchange(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetSharedSecret failed after completion: %v", err)
 	}
-	if string(sharedSecret) != string(longTermSecret) {
-		t.Error("GetSharedSecret should return the cached long-term secret")
+	if !bytes.Equal(sharedSecret, sessionKey) {
+		t.Errorf("GetSharedSecret returned %x, want this connection's session key %x", sharedSecret, sessionKey)
+	}
+	if bytes.Equal(sharedSecret, longTermSecret) {
+		t.Error("the session's signing key is the long-term secret itself")
 	}
 
 	longTerm, err := auth.GetLongTermSecret()
