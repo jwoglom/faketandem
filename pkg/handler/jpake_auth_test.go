@@ -137,10 +137,11 @@ func TestJPAKEAuthenticator_FullPairing(t *testing.T) {
 	if !bytes.Equal(longTerm, client.derivedSecret) {
 		t.Errorf("long-term secret %x, client derived %x", longTerm, client.derivedSecret)
 	}
-	// The signing key keeps the pumpX2 mode's convention: the hex string's bytes.
+	// The signing key is the one the client derives: the HKDF of the pump's
+	// round 3 nonce and the secret.
 	shared, _ := auth.GetSharedSecret()
-	if string(shared) != hex.EncodeToString(client.derivedSecret) {
-		t.Errorf("shared secret %q, want the hex of %x", shared, client.derivedSecret)
+	if want := jpake.SessionKey(client.serverNonce3, client.derivedSecret); !bytes.Equal(shared, want) {
+		t.Errorf("signing key %x, want the client's session key %x", shared, want)
 	}
 }
 

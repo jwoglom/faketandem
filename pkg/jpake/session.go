@@ -34,6 +34,14 @@ func HKDF(nonce, keyMaterial []byte) []byte {
 	return HMACSHA256(prk, []byte{0x01})
 }
 
+// SessionKey is the key a connection's signed messages are signed with: the
+// HKDF of the pump's round 3 nonce and the derived secret. pumpX2
+// (PumpStateSupplier.determinePumpAuthKey) and TandemKit (PumpState.getAuthKey)
+// both sign their requests with it.
+func SessionKey(serverNonce3, derivedSecret []byte) []byte {
+	return HKDF(serverNonce3, derivedSecret)
+}
+
 // KeyConfirmation is the round-4 digest each side sends over its own nonce:
 // HMAC-SHA256 keyed on HKDF(serverNonce3, derivedSecret).
 func KeyConfirmation(serverNonce3, derivedSecret, nonce []byte) []byte {
