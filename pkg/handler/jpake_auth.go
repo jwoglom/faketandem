@@ -205,15 +205,14 @@ func cargoHexBytes(requestData map[string]interface{}, key string) ([]byte, erro
 	return b, nil
 }
 
-// GetSharedSecret returns the post-pairing signing key in the convention the
-// pumpX2 mode established: the ASCII bytes of the derived secret's hex.
+// GetSharedSecret returns the session's signing key.
 func (j *JPAKEAuthenticator) GetSharedSecret() ([]byte, error) {
 	j.mutex.Lock()
 	defer j.mutex.Unlock()
 	if j.step != jpakeComplete {
 		return nil, fmt.Errorf("JPAKE not complete, current step: %d", j.step)
 	}
-	return []byte(hex.EncodeToString(j.derivedSecret)), nil
+	return jpake.SessionKey(j.serverNonce3, j.derivedSecret), nil
 }
 
 // GetLongTermSecret returns the derived secret itself, which a later

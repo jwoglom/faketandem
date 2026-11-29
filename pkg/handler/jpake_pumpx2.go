@@ -14,6 +14,7 @@ import (
 
 	log "github.com/sirupsen/logrus"
 
+	"github.com/jwoglom/faketandem/pkg/jpake"
 	"github.com/jwoglom/faketandem/pkg/pumpx2"
 )
 
@@ -33,16 +34,15 @@ type PumpX2JPAKEAuthenticator struct {
 	// same cause instead of talking to a subprocess that is gone (or, worse,
 	// silently starting a second one part-way through a handshake the client
 	// is already half-way through with the first).
-	failed       error
-	server       *jpakeServerProcess
-	sharedSecret []byte
-	serverNonce  []byte
+	failed error
+	server *jpakeServerProcess
+	// serverNonce is jpake-server's round 3 nonce, which with the derived
+	// secret makes the session's signing key.
+	serverNonce []byte
 
-	// longTermSecret is the properly hex-decoded JPAKE derivedSecret, kept
-	// separate from sharedSecret (which mirrors an existing bytes-of-the-hex-
-	// string convention used for the post-auth message-signing key) because
-	// GetLongTermSecret needs the real secret bytes for a later quick-pair
-	// reconnect's HKDF/HMAC math to match pumpX2's jpake-server.
+	// longTermSecret is the JPAKE derivedSecret, hex-decoded: what a later
+	// quick-pair reconnect resumes from, and with serverNonce what this
+	// session's messages are signed with.
 	longTermSecret []byte
 
 	// Response cache for each round
@@ -419,16 +419,20 @@ func (j *PumpX2JPAKEAuthenticator) processRound3(requestData map[string]interfac
 
 	j.round = 3
 
-	// Extract server nonce from round3 response
-	// pumpX2 v1.8.0+ renamed "deviceKeyNonce" to "nonce"
-	if serverNonceHex, ok := j.round3Response["nonce"].(string); ok {
-		j.serverNonce = []byte(serverNonceHex)
-	} else if serverNonceHex, ok := j.round3Response["deviceKeyNonce"].(string); ok {
-		// Fallback for older pumpX2 versions
-		j.serverNonce = []byte(serverNonceHex)
+	// The nonce is the second of the response's parameters, which the
+	// envelope gives in order and convertServerResponseToParams names.
+	params, err := convertServerResponseToParams(j.round3Response)
+	if err != nil {
+		return nil, err
+	}
+	nonceHex, _ := params["nonce"].(string)
+	if nonce, decErr := hex.DecodeString(nonceHex); decErr == nil && len(nonce) > 0 {
+		j.serverNonce = nonce
+	} else {
+		log.Warnf("jpake-server's round 3 response has no nonce: %v", params["nonce"])
 	}
 
-	return convertServerResponseToParams(j.round3Response)
+	return params, nil
 }
 
 // processRound4 handles round 4
@@ -477,13 +481,12 @@ func (j *PumpX2JPAKEAuthenticator) readDerivedSecret() {
 		return
 	}
 
-	j.sharedSecret = []byte(derivedSecretHex)
 	if raw, decErr := hex.DecodeString(derivedSecretHex); decErr == nil {
 		j.longTermSecret = raw
 	} else {
 		log.Warnf("Failed to hex-decode derivedSecret for long-term key caching: %v", decErr)
 	}
-	log.Infof("Extracted shared secret from pumpX2: %s", derivedSecretHex)
+	log.Infof("Extracted derived secret from pumpX2: %s", derivedSecretHex)
 }
 
 // encodeClientRequest encodes a client request using pumpX2's format
@@ -579,7 +582,9 @@ func (j *PumpX2JPAKEAuthenticator) encodeClientRequest(requestData map[string]in
 	return "00"
 }
 
-// GetSharedSecret returns the derived shared secret
+// GetSharedSecret returns the session's signing key. It fails when
+// jpake-server's nonce or derived secret could not be read: without both there
+// is no key the client would also hold.
 func (j *PumpX2JPAKEAuthenticator) GetSharedSecret() ([]byte, error) {
 	j.mutex.Lock()
 	defer j.mutex.Unlock()
@@ -587,8 +592,11 @@ func (j *PumpX2JPAKEAuthenticator) GetSharedSecret() ([]byte, error) {
 	if j.round < 4 {
 		return nil, fmt.Errorf("JPAKE not complete, current round: %d", j.round)
 	}
+	if len(j.serverNonce) == 0 || len(j.longTermSecret) == 0 {
+		return nil, fmt.Errorf("jpake-server gave no round 3 nonce or no derived secret")
+	}
 
-	return j.sharedSecret, nil
+	return jpake.SessionKey(j.serverNonce, j.longTermSecret), nil
 }
 
 // GetLongTermSecret returns the properly decoded JPAKE derivedSecret bytes,

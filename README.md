@@ -967,7 +967,9 @@ Most `Control` responses — `SuspendPumpingResponse`, `InitiateBolusResponse`,
 `SetTempRateResponse`, `BolusPermissionResponse` and the rest of the set pumpX2
 marks `signed` — carry a 24-byte trailer: a little-endian `timeSinceReset`
 followed by an HMAC-SHA1 over every preceding byte of the message, keyed with
-the session key derived during JPAKE.
+the session key derived during JPAKE: the HKDF of the pump's round 3 nonce and
+the derived secret (`jpake.SessionKey`), new for each connection, which is the
+key pumpX2 and TandemKit sign their requests with.
 
 These are now signed correctly. The message codec cannot do it: cliparser takes
 its signing inputs only from the environment, and it uses the raw ASCII bytes of

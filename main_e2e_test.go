@@ -53,6 +53,9 @@ type e2ePump struct {
 	// events are the qualifying-event bitmasks notified so far, set aside by
 	// exchange while it waits for a reply.
 	events []uint32
+	// sessionKey is what pair leaves: the key this connection's signed
+	// messages are signed with.
+	sessionKey []byte
 }
 
 // startWithoutPumpX2 runs the emulator in its default configuration with an
@@ -163,7 +166,8 @@ func (p *e2ePump) nextNotification(uuid string, wait time.Duration) (string, boo
 }
 
 // pair runs EC-JPAKE with the pairing code 123456 and returns the derived
-// secret.
+// secret. It leaves the session key, which the pump's round 3 nonce and the
+// secret make, as pumpX2 and TandemKit derive it, in p.sessionKey.
 func (p *e2ePump) pair() []byte {
 	t := p.t
 	t.Helper()
@@ -195,6 +199,7 @@ func (p *e2ePump) pair() []byte {
 	}
 	resp3 := p.exchange(auth, authUUID, "Jpake3SessionKeyRequest", map[string]interface{}{"cargo": "0000"})
 	serverNonce := cargoBytes(t, resp3, "deviceKeyNonce")
+	p.sessionKey = jpake.SessionKey(serverNonce, secret)
 	clientNonce := []byte{1, 2, 3, 4, 5, 6, 7, 8}
 	resp4 := p.exchange(auth, authUUID, "Jpake4KeyConfirmationRequest", map[string]interface{}{
 		"appInstanceId": 0,
@@ -253,9 +258,8 @@ func TestFillTubingButtonStreamsToTheApp(t *testing.T) {
 		t.Skip("starts the emulator as a separate process")
 	}
 	p := startWithoutPumpX2(t)
-	secret := p.pair()
-	// The session key is the derived secret's hex, as ASCII, which is how pumpX2 and TandemKit key the HMAC.
-	sessionKey := []byte(hex.EncodeToString(secret))
+	p.pair()
+	sessionKey := p.sessionKey
 	p.client.Subscribe(bluetooth.ControlStreamCharUUID, true)
 
 	if code := p.post("/api/state/filltubing/button", `{"down":true}`); code != http.StatusConflict {
@@ -332,7 +336,8 @@ func TestCartridgeChangeRunsEndToEnd(t *testing.T) {
 		t.Skip("starts the emulator as a separate process")
 	}
 	p := startWithoutPumpX2(t)
-	sessionKey := []byte(hex.EncodeToString(p.pair()))
+	p.pair()
+	sessionKey := p.sessionKey
 	p.client.Subscribe(bluetooth.ControlStreamCharUUID, true)
 	if code := p.request(http.MethodPut, "/api/state", `{"suspended":true,"reservoir_units":20,"cartridge_ready_seconds":0.2,
 		"cartridge_detect_seconds":0.2,"bolus_rate_units_per_second":1}`); code != http.StatusOK {
