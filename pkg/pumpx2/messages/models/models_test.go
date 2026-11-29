@@ -12,12 +12,38 @@ func TestMinsTime(t *testing.T) {
 	}
 }
 
-func TestMultiDayFromBitmaskKeepsDaysWhoseBitDividesIt(t *testing.T) {
-	if got := MultiDayFromBitmask(6); !reflect.DeepEqual(got, []MultiDay{Monday, Tuesday}) {
-		t.Errorf("MultiDayFromBitmask(6) = %v", got)
+func TestMultiDayFromBitmask(t *testing.T) {
+	for _, tc := range []struct {
+		mask int32
+		want []MultiDay
+	}{
+		{127, MultiDays},
+		{31, []MultiDay{Monday, Tuesday, Wednesday, Thursday, Friday}},
+		{96, []MultiDay{Saturday, Sunday}},
+		{97, []MultiDay{Monday, Saturday, Sunday}},
+		{2, []MultiDay{Tuesday}},
+		{0, []MultiDay{}},
+	} {
+		if got := MultiDayFromBitmask(tc.mask); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("MultiDayFromBitmask(%d) = %v, want %v", tc.mask, got, tc.want)
+		}
 	}
-	if got := MultiDayToBitmask(Monday, Sunday); got != 65 {
-		t.Errorf("MultiDayToBitmask = %d", got)
+}
+
+func TestMultiDayToBitmask(t *testing.T) {
+	if got := MultiDayToBitmask(Saturday, Sunday); got != 96 {
+		t.Errorf("Saturday and Sunday = %d", got)
+	}
+	if got := MultiDayToBitmask(MultiDays...); got != 127 {
+		t.Errorf("every day = %d", got)
+	}
+	if got := MultiDayToBitmask(Monday, Monday); got != 1 {
+		t.Errorf("Monday twice = %d", got)
+	}
+	for i := int32(0); i < 128; i++ {
+		if got := MultiDayToBitmask(MultiDayFromBitmask(i)...); got != i {
+			t.Errorf("%d round-trips to %d", i, got)
+		}
 	}
 }
 
