@@ -5,10 +5,10 @@ import (
 	"fmt"
 
 	"github.com/jwoglom/faketandem/pkg/bluetooth"
+	"github.com/jwoglom/faketandem/pkg/log"
 	"github.com/jwoglom/faketandem/pkg/protocol"
 	"github.com/jwoglom/faketandem/pkg/pumpx2"
 	"github.com/jwoglom/faketandem/pkg/pumpx2/messages/currentstatus"
-	log "github.com/sirupsen/logrus"
 )
 
 // errRequestNotSigned is returned for a signed request whose HMAC does not
