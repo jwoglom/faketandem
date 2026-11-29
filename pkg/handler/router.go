@@ -369,6 +369,10 @@ func (r *Router) RouteMessage(charType bluetooth.CharacteristicType, msg *pumpx2
 		return fmt.Errorf("authentication required for %s", msg.MessageType)
 	}
 
+	if err := r.checkRequestSignature(msg); err != nil {
+		return r.refuseUnsignedRequest(charType, msg, err)
+	}
+
 	if fault := r.matchRefusal(charType, msg); fault != nil {
 		refused := &pumpx2.EncodedMessage{MessageType: msg.MessageType, TxID: msg.TxID}
 		return r.sendErrorResponse(charType, refused, fault, msg.Opcode)
