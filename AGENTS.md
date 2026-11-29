@@ -382,6 +382,12 @@ Messages are parsed and encoded by `pkg/pumpx2/messages`, a Go implementation of
 
 The message types must stay byte-for-byte equal to the jar; `pkg/pumpx2/messages/README.md` has the conventions they follow. Don't edit `parity/testdata/catalog.json` or the recorded `testdata/*.jsonl` answers by hand: regenerate the catalog with `tools/pumpx2catalog/regen.sh <jar>`, re-record with `go test ./pkg/pumpx2/messages/parity -update-golden` (with `FAKETANDEM_TEST_CLIPARSER_JAR` set), and give any class the catalog tests name a Go type. A difference is fixed in the Go code, never by editing the recorded answers.
 
+`pkg/pumpx2/messages/layout/layouts.json` is each message's cargo layout as data, derived from the
+`Parse` methods and checked against them and the constructors; ESP-Sim generates its C codec from it.
+After changing a message type, run `go run ./tools/msglayout`: `TestLayoutsAreCurrent` fails until
+you do. A `Parse` that reads fields at constant offsets, in the forms the other message types use,
+gets a complete layout; the file's `notes` say what it could not follow.
+
 ### The pump builds without a host
 `pkg/emulator` and everything it imports (`handler`, `state`, `protocol`, `settings`, `jpake`, `pumpx2`
 and its messages, `bluetooth`'s interface and `HostedTransport`, `log`) take only the standard library,

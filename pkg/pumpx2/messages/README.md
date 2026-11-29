@@ -27,6 +27,9 @@ packages are shared:
 - `all`: imports every message package. Import it, for its side effect, wherever messages are parsed or
   built by name.
 - `parity`: the checks that hold the Go types to the jar (below).
+- `layout`: each message's cargo layout as data (`layouts.json`), for generating a codec in another
+  language. `go run ./tools/msglayout` derives it from the `Parse` methods and checks each layout
+  against the type's own `Parse` and constructors; run it after changing a message type.
 
 Imports go one way: `control` may import `currentstatus` (several control requests carry its enums),
 never the reverse. Where a pumpX2 getter on a `currentstatus` class returns a `control` type, the Go
