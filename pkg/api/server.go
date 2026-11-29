@@ -15,7 +15,7 @@ import (
 	"github.com/jwoglom/faketandem/ui"
 
 	"github.com/gorilla/websocket"
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // DefaultAddr is the address the API server listens on when none is configured.

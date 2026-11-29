@@ -14,7 +14,7 @@ import (
 
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // A scenario is a pump's recent use, replayed before a driver first connects:

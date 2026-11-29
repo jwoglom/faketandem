@@ -1,6 +1,6 @@
 package state
 
-import log "github.com/sirupsen/logrus"
+import "github.com/jwoglom/faketandem/pkg/log"
 
 // IDP (insulin delivery profile) limits a Tandem pump enforces.
 const (

@@ -1,3 +1,5 @@
+//go:build !tinygo
+
 package bluetooth
 
 import (
@@ -10,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // VirtualProtocolVersion is the version of the virtual GATT link protocol
@@ -95,6 +97,14 @@ type VirtualOptions struct {
 	// has always sent.
 	ATTMTU int
 }
+
+var (
+	_ Transport            = (*VirtualTransport)(nil)
+	_ RadioController      = (*VirtualTransport)(nil)
+	_ NotifyFilterer       = (*VirtualTransport)(nil)
+	_ MTUNegotiator        = (*VirtualTransport)(nil)
+	_ SubscriptionReporter = (*VirtualTransport)(nil)
+)
 
 // VirtualTransport is a radio-free Transport: it speaks the virtual GATT link
 // protocol over TCP, so a central with a real BLE stack can be exercised

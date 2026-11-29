@@ -14,7 +14,7 @@ import (
 	"github.com/jwoglom/faketandem/pkg/settings"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // Router routes messages to appropriate handlers
@@ -103,6 +103,12 @@ func (r *Router) GetTransport() bluetooth.Transport {
 // phone's timed BLE exchange.
 func (r *Router) PreparePairing() error {
 	return r.jpakeManager.Prepare(r.bridge)
+}
+
+// PreparesPairing reports whether PreparePairing has work to do: only pumpX2's
+// jpake-server is started ahead of the handshake.
+func (r *Router) PreparesPairing() bool {
+	return r.jpakeManager.jpakeMode == "pumpx2"
 }
 
 // ClosePairing releases the active and precomputed authentication processes.

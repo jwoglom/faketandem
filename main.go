@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/hex"
-	"errors"
 	"flag"
 	"fmt"
 	"runtime"
@@ -12,15 +11,16 @@ import (
 	"github.com/jwoglom/faketandem/pkg/api"
 	"github.com/jwoglom/faketandem/pkg/bluetooth"
 	"github.com/jwoglom/faketandem/pkg/config"
-	"github.com/jwoglom/faketandem/pkg/faults"
+	"github.com/jwoglom/faketandem/pkg/emulator"
 	"github.com/jwoglom/faketandem/pkg/handler"
 	"github.com/jwoglom/faketandem/pkg/harness"
-	"github.com/jwoglom/faketandem/pkg/protocol"
 	"github.com/jwoglom/faketandem/pkg/pumpx2"
 	"github.com/jwoglom/faketandem/pkg/reqlog"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
+	"github.com/jwoglom/faketandem/pkg/log/logruslog"
+	"github.com/sirupsen/logrus"
 )
 
 // Transport names accepted by the -transport flag.
@@ -64,18 +64,19 @@ func main() {
 	}
 
 	// Determine log level
+	logruslog.Install()
 	logLevel := "debug"
 	if *traceLevel {
-		log.SetLevel(log.TraceLevel)
+		logruslog.SetLevel(log.TraceLevel)
 		logLevel = "trace"
 	} else if *infoLevel {
-		log.SetLevel(log.InfoLevel)
+		logruslog.SetLevel(log.InfoLevel)
 		logLevel = "info"
 	} else {
-		log.SetLevel(log.DebugLevel)
+		logruslog.SetLevel(log.DebugLevel)
 	}
 
-	log.SetFormatter(&log.TextFormatter{
+	logrus.SetFormatter(&logrus.TextFormatter{
 		DisableQuote: true,
 		ForceColors:  true,
 	})
@@ -115,14 +116,6 @@ func main() {
 		}
 	}
 
-	// Initialize protocol components
-	reassembler := protocol.NewReassembler(30 * time.Second)
-	defer reassembler.Stop()
-
-	txManager := protocol.NewTransactionManager(10 * time.Second)
-
-	log.Debugf("Protocol components initialized: reassembler timeout=30s, transaction timeout=10s")
-
 	// Initialize pump state
 	pumpState := state.NewPumpState()
 	log.Infof("Pump state initialized: serial=%s, model=%s, API version=%d.%d",
@@ -131,22 +124,6 @@ func main() {
 		pumpState.GetReservoirLevel(), pumpState.GetBatteryLevel(), pumpState.GetBasalRate())
 
 	applyPumpTimeZone(pumpState, *pumpTimeZone)
-
-	// Keep the bridge's copy of the pairing code in step with pump state,
-	// whichever API changes it: the websocket setPairingCode command, the
-	// harness's PUT/PATCH /api/state, or anything else that reaches
-	// PumpState.SetPairingCode.
-	bridge.SetPairingCode(pumpState.GetPairingCode())
-	pumpState.OnPairingCodeChange(bridge.SetPairingCode)
-
-	if len(cfg.JPAKELongTermKey) > 0 {
-		pumpState.SetLongTermKey(cfg.JPAKELongTermKey)
-		log.Infof("Seeded JPAKE long-term key from -jpake-long-term-key flag (%d bytes); quick-pair reconnects will be honored", len(cfg.JPAKELongTermKey))
-	}
-
-	// Start background simulator
-	simulator := state.NewSimulator(pumpState, 1*time.Second)
-	defer simulator.Stop()
 
 	ble, err := newTransport(transportConfig{
 		name:             *transportName,
@@ -160,34 +137,25 @@ func main() {
 		log.Fatalf("Could not start transport: %s", err)
 	}
 
-	// Create message router
-	router := handler.NewRouter(bridge, pumpState, ble, txManager, cfg.JPAKEMode, cfg.PumpX2Path, cfg.PumpX2Mode, cfg.GradleCmd, cfg.JavaCmd, cfg.PumpX2JarPath)
-	log.Info("Message router initialized")
-	defer router.ClosePairing()
-	if err := router.PreparePairing(); err != nil {
-		log.Fatalf("Failed to prepare JPAKE pairing: %s", err)
-	}
-	pumpState.OnPairingCodeChange(func(string) {
-		router.ResetJPAKESession()
-		go preparePairing(router)
+	emu, err := emulator.New(emulator.Options{
+		Transport:      ble,
+		PumpState:      pumpState,
+		Bridge:         bridge,
+		JPAKEMode:      cfg.JPAKEMode,
+		PumpX2Path:     cfg.PumpX2Path,
+		PumpX2Mode:     cfg.PumpX2Mode,
+		GradleCmd:      cfg.GradleCmd,
+		JavaCmd:        cfg.JavaCmd,
+		PumpX2JarPath:  cfg.PumpX2JarPath,
+		LongTermKey:    cfg.JPAKELongTermKey,
+		RequestLogSize: *requestLogSize,
 	})
-
-	// Integration-harness plumbing: the pump-side message record and the fault
-	// injector. Both are inert until a harness uses them -- an empty registry
-	// injects nothing, and the log only observes.
-	requestLog := reqlog.New(*requestLogSize)
-	requestLog.SetClock(pumpState.Now)
-	faultRegistry := faults.NewRegistry()
-	router.SetRequestLog(requestLog)
-	router.SetFaultRegistry(faultRegistry)
-
-	// Connect simulator with qualifying events notifier
-	simulator.SetEventNotifier(router.GetQualifyingEventsNotifier())
-	log.Info("Qualifying events notifier connected to simulator")
-
-	// Start simulator after event notifier is connected
-	simulator.Start()
-	log.Info("Background simulator started (update interval: 1s)")
+	if err != nil {
+		log.Fatalf("Could not start the pump: %s", err)
+	}
+	defer emu.Close()
+	router := emu.Router
+	emu.Start()
 
 	// Create API server
 	server := api.New(ble)
@@ -196,27 +164,18 @@ func main() {
 
 	h := harness.New(harness.Options{
 		PumpState: pumpState,
-		Simulator: simulator,
+		Simulator: emu.Simulator,
 		Transport: ble,
 		Router:    router,
-		Requests:  requestLog,
-		Faults:    faultRegistry,
+		Requests:  emu.Requests,
+		Faults:    emu.Faults,
 	})
 	server.SetExtraRoutes(h.RegisterRoutes, h.Endpoints())
 	if *scenario != "" {
 		applyScenario(h, *scenario)
 	}
 
-	configureConnectionHandlers(ble, server, router, pumpState, requestLog, reassembler)
-
-	configureWriteHandler(ble, server, bridge, router, pumpState, reassembler)
-
-	// Set up read handler
-	ble.SetReadHandler(func(charType bluetooth.CharacteristicType) []byte {
-		log.Debugf("Read request on %s", charType)
-		// TODO: Return appropriate data based on characteristic
-		return nil
-	})
+	emu.Attach(server)
 
 	// Set up custom command handler for websocket commands
 	configureWebsocketCommands(server, ble, pumpState, router)
@@ -305,150 +264,6 @@ func newTransport(cfg transportConfig) (bluetooth.Transport, error) {
 		})
 	default:
 		return nil, fmt.Errorf("unknown transport %q (expected %q or %q)", cfg.name, transportBle, transportVirtual)
-	}
-}
-
-// isQualifyingEventAck reports whether data is a central's acknowledgement of a
-// QualifyingEvents notification (four zero bytes written to that
-// characteristic), rather than a pump protocol message.
-func isQualifyingEventAck(charType bluetooth.CharacteristicType, data []byte) bool {
-	if charType != bluetooth.CharQualifyingEvents || len(data) != 4 {
-		return false
-	}
-	for _, b := range data {
-		if b != 0x00 {
-			return false
-		}
-	}
-	return true
-}
-
-func configureWriteHandler(ble bluetooth.Transport, server *api.Server, bridge *pumpx2.Bridge, router *handler.Router, pumpState *state.PumpState, reassembler *protocol.Reassembler) {
-	// Set up write handler to log incoming data and notify websocket clients
-	ble.SetWriteHandler(func(charType bluetooth.CharacteristicType, data []byte) {
-		protocol.LogPacket("RX", charType, data)
-		server.SendWriteEvent(charType, data)
-
-		// A central acknowledges every QualifyingEvents notification by writing
-		// four zero bytes back to that characteristic. It is not a pump message:
-		// feeding it to the reassembler and then to the parser produces garbage
-		// (QualifyingEvents has no pumpX2 characteristic enum, so the opcode is
-		// guessed). Consume it here.
-		if isQualifyingEventAck(charType, data) {
-			log.Debugf("Consumed QualifyingEvents acknowledgement write: %s", hex.EncodeToString(data))
-			return
-		}
-
-		// Reassemble multi-packet messages
-		message, rawPacketsHex, isComplete, err := reassembler.AddPacket(charType, data)
-		if err != nil {
-			log.Errorf("Failed to add packet to reassembler: %v", err)
-			return
-		}
-
-		if !isComplete {
-			log.Trace("Waiting for more packets...")
-			return
-		}
-
-		// We have a complete message, parse it
-		log.Infof("Received complete message on %s: %s", charType, hex.EncodeToString(message))
-		pairingRequest := charType == bluetooth.CharAuthorization
-		if pairingRequest {
-			server.SendPairingProgress("Pairing request received; processing authentication...", false)
-		}
-
-		// Parse the message the way pumpX2's cliparser does
-		parsed, err := bridge.ParseMessage(charType, rawPacketsHex)
-		if err != nil {
-			log.Errorf("Failed to parse message: %v", err)
-			if pairingRequest {
-				server.SendPairingProgress(fmt.Sprintf("Could not parse pairing request: %v", err), true)
-			}
-			return
-		}
-		if !ble.IsConnected() {
-			return // The central left while parsing; do not start a stale handshake.
-		}
-
-		log.Infof("Parsed message: type=%s, txID=%d, opcode=%d",
-			parsed.MessageType, parsed.TxID, parsed.Opcode)
-
-		// Route to handler
-		if err := router.RouteMessage(charType, parsed); err != nil {
-			log.Errorf("Failed to route message: %v", err)
-			if pairingRequest {
-				server.SendPairingProgress(fmt.Sprintf("Pairing failed at %s: %v", parsed.MessageType, err), true)
-			}
-			if errors.Is(err, handler.ErrJPAKEQuickPairRejected) {
-				log.Warn("Dropping connection to force client back to full pairing (no cached long-term JPAKE key available for this quick-pair reconnect)")
-				ble.ShutdownConnection()
-			}
-			if errors.Is(err, handler.ErrJPAKEHandshakeFailed) {
-				// No response to this round is ever coming: a proof or key
-				// confirmation did not verify, or pumpX2's jpake-server gave
-				// up. Cut the link instead of leaving the client to sit out
-				// its own 30-90 second pairing timeout; it reconnects and
-				// pairs again from scratch.
-				log.Warn("Dropping connection: this JPAKE pairing cannot complete. The client should pair again.")
-				router.ResetJPAKESession()
-				ble.ShutdownConnection()
-			}
-			return
-		}
-		if pairingRequest {
-			message := fmt.Sprintf("%s completed; waiting for the app's next pairing request.", parsed.MessageType)
-			if pumpState.Authenticated() {
-				message = "Pairing completed successfully."
-			}
-			server.SendPairingProgress(message, false)
-			server.SendPairingState(pumpState.GetPairingCode(), pumpState.Authenticated(), pumpState.GetLongTermKey())
-		}
-	})
-
-}
-
-func configureConnectionHandlers(ble bluetooth.Transport, server *api.Server, router *handler.Router, pumpState *state.PumpState, requestLog *reqlog.Log, reassembler *protocol.Reassembler) {
-	ble.SetConnectionHandler(func(connected bool) {
-		server.SendPumpState()
-		if requestLog != nil {
-			requestLog.RecordConnection(connected, "")
-		}
-		if connected {
-			log.Info("BLE central connected; updated websocket clients.")
-			server.SendPairingProgress("App connected; waiting for an authentication request.", false)
-			return
-		}
-		log.Info("BLE central disconnected; updated websocket clients.")
-		// Clear any in-progress JPAKE authenticator so a stale/broken one
-		// is never reused by the next connection attempt.
-		wasAuthenticated := pumpState.Authenticated()
-		reassembler.Reset()
-		router.ResetJPAKESession()
-		// A real pump derives a fresh session key per connection, so a central
-		// that reconnects must authenticate again before any auth-gated message
-		// is served. Leaving IsAuthenticated set across a disconnect let a
-		// reconnecting central skip authentication entirely, which would mask
-		// reconnect-auth regressions in the driver under test.
-		//
-		// This clears the per-connection session key only. The cached JPAKE
-		// long-term key (PumpState.LongTermKey) deliberately survives, so the
-		// quick-reconnect flow -- rounds 3/4 against the cached secret -- still
-		// works on the next connection.
-		pumpState.ResetAuthentication()
-		server.SendPairingState(pumpState.GetPairingCode(), false, pumpState.GetLongTermKey())
-		if wasAuthenticated {
-			server.SendPairingProgress("App disconnected. Authentication is required on reconnect.", false)
-		} else {
-			server.SendPairingProgress("App disconnected before authentication completed. Retry pairing with the configured PIN.", true)
-		}
-		go preparePairing(router)
-	})
-}
-
-func preparePairing(router *handler.Router) {
-	if err := router.PreparePairing(); err != nil {
-		log.Errorf("Failed to prepare the next JPAKE pairing attempt: %v", err)
 	}
 }
 

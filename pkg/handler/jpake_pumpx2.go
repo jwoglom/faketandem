@@ -1,3 +1,5 @@
+//go:build !tinygo
+
 package handler
 
 import (
@@ -12,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 
 	"github.com/jwoglom/faketandem/pkg/jpake"
 	"github.com/jwoglom/faketandem/pkg/pumpx2"

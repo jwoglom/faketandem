@@ -1,3 +1,5 @@
+//go:build !tinygo
+
 package pumpx2
 
 import (
@@ -9,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // parseEnv returns the environment for a cliparser "parse" subprocess. When
@@ -45,16 +47,6 @@ func encodeParamsJSON(params map[string]interface{}) (string, error) {
 // POSIX locale it prints every non-ASCII character of a parsed string field as
 // '?'. The first covers JDK 17, the others JDK 18 and later.
 var jvmUTF8Flags = []string{"-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8"}
-
-// Runner is an interface for executing cliparser commands
-type Runner interface {
-	// Parse decodes a message from its raw BLE fragments. rawPacketsHex must be the
-	// original, unstripped fragment bytes (including framing) in receive order --
-	// see PacketBuffer.RawPacketsHex for why the stripped/concatenated payload
-	// alone isn't enough.
-	Parse(btChar string, rawPacketsHex []string) (string, error)
-	Encode(txID int, messageName string, params map[string]interface{}) (string, error)
-}
 
 // GradleRunner executes cliparser via gradle
 type GradleRunner struct {

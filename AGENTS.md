@@ -382,6 +382,20 @@ Messages are parsed and encoded by `pkg/pumpx2/messages`, a Go implementation of
 
 The message types must stay byte-for-byte equal to the jar; `pkg/pumpx2/messages/README.md` has the conventions they follow. Don't edit `parity/testdata/catalog.json` or the recorded `testdata/*.jsonl` answers by hand: regenerate the catalog with `tools/pumpx2catalog/regen.sh <jar>`, re-record with `go test ./pkg/pumpx2/messages/parity -update-golden` (with `FAKETANDEM_TEST_CLIPARSER_JAR` set), and give any class the catalog tests name a Go type. A difference is fixed in the Go code, never by editing the recorded answers.
 
+`pkg/pumpx2/messages/layout/layouts.json` is each message's cargo layout as data, derived from the
+`Parse` methods and checked against them and the constructors; ESP-Sim generates its C codec from it.
+After changing a message type, run `go run ./tools/msglayout`: `TestLayoutsAreCurrent` fails until
+you do. A `Parse` that reads fields at constant offsets, in the forms the other message types use,
+gets a complete layout; the file's `notes` say what it could not follow.
+
+### The pump builds without a host
+`pkg/emulator` and everything it imports (`handler`, `state`, `protocol`, `settings`, `jpake`, `pumpx2`
+and its messages, `bluetooth`'s interface and `HostedTransport`, `log`) take only the standard library,
+so the pump can be built into firmware. Keep it that way: log through `pkg/log`, never logrus, and put
+anything that starts a process, opens a socket or needs a host Bluetooth stack in a file tagged
+`//go:build !tinygo`, with a stand-in under `tinygo` if the rest refers to it.
+`TestCoreStaysPortable` fails on a new dependency.
+
 ### BLE hardware limitation
 The binary calls `log.Fatalf` when BLE adapter initialization fails (`bluetooth_linux.go`). In the Cloud Agent VM there is no Bluetooth adapter, so the app exits after initializing all non-hardware components (config, message codec, pump state, protocol). Use `-transport virtual` to run it anyway. This is expected — the app is designed for Raspberry Pi 3+. All unit tests and linting still work fully without BLE hardware.
 

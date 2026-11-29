@@ -7,7 +7,7 @@ import (
 	"github.com/jwoglom/faketandem/pkg/settings"
 	"github.com/jwoglom/faketandem/pkg/state"
 
-	log "github.com/sirupsen/logrus"
+	"github.com/jwoglom/faketandem/pkg/log"
 )
 
 // genericSettingsResponseTypeOverrides maps a request message type to its real
