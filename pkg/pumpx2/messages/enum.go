@@ -151,4 +151,9 @@ var messagesEnum = []enumEntry{
 	{"JOIN_FSL3", "JoinFSL3Request", "JoinFSL3Response"},
 	{"SET_CONFIGURABLE_FEATURE", "SetConfigurableFeatureRequest", "SetConfigurableFeatureResponse"},
 	{"SET_RUNTIME_CONFIG", "SetRuntimeConfigRequest", "SetRuntimeConfigResponse"},
+	{"FUEL_GAUGE_DATA", "FuelGaugeDataRequest", "FuelGaugeDataResponse"},
+	{"SET_LOCALIZATION", "SetLocalizationRequest", "SetLocalizationResponse"},
+	{"HISTORY_LOG_ERASE", "HistoryLogEraseRequest", "HistoryLogEraseResponse"},
+	{"EXERCISE_CONTROL", "ExerciseControlRequest", "ExerciseControlResponse"},
+	{"CGM_INFO_STRINGS", "CGMInfoStringsRequest", "CGMInfoStringsResponse"},
 }
