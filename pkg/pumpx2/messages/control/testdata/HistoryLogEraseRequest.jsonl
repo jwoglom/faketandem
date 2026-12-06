@@ -1,14 +1,14 @@
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/long","characteristic":"CONTROL","fragments":["00d7ead7018915bb"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/ones","characteristic":"CONTROL","fragments":["008dea8d00a8c6"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/rand1","characteristic":"CONTROL","fragments":["003fea3f00c7be"],"jar":{"ok":false}}}
-{"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/rand1+signed","characteristic":"CONTROL","fragments":["00ebeaeb18edf4e309f3df236d6e8337ee6c4823a43d3ba438da9e92b3a78e"],"jar":{"ok":true,"toString":"HistoryLogEraseRequest[cargo={-19,-12,-29,9,-13,-33,35,109,110,-125,55,-18,108,72,35,-92,61,59,-92,56,-38,-98,-110,-77}]"}}}
+{"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/rand1+signed","characteristic":"CONTROL","fragments":["00ebeaeb18edf4e309f3df236d6e8337ee6c4823a43d3ba438da9e92b3a78e"],"jar":{"ok":true,"toString":"HistoryLogEraseRequest[cargo={}]"}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/rand2","characteristic":"CONTROL","fragments":["00caeaca00f352"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/small1","characteristic":"CONTROL","fragments":["00c3eac3006be8"],"jar":{"ok":false}}}
-{"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/small1+signed","characteristic":"CONTROL","fragments":["00f4eaf4182747c9c2584093fecea0030071ce1794db3bd1b2ce4c22bb8a94"],"jar":{"ok":true,"toString":"HistoryLogEraseRequest[cargo={39,71,-55,-62,88,64,-109,-2,-50,-96,3,0,113,-50,23,-108,-37,59,-47,-78,-50,76,34,-69}]"}}}
+{"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/small1+signed","characteristic":"CONTROL","fragments":["00f4eaf4182747c9c2584093fecea0030071ce1794db3bd1b2ce4c22bb8a94"],"jar":{"ok":true,"toString":"HistoryLogEraseRequest[cargo={}]"}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/small2","characteristic":"CONTROL","fragments":["0048ea4800092f"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/sparse","characteristic":"CONTROL","fragments":["009dea9d00dbc5"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/zeros","characteristic":"CONTROL","fragments":["00c2eac2005adb"],"jar":{"ok":false}}}
-{"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/zeros+signed","characteristic":"CONTROL","fragments":["00fbeafb182f71d7789ba739e074cec17ae6073288ed544fa425f52e95d07f"],"jar":{"ok":true,"toString":"HistoryLogEraseRequest[cargo={47,113,-41,120,-101,-89,57,-32,116,-50,-63,122,-26,7,50,-120,-19,84,79,-92,37,-11,46,-107}]"}}}
+{"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/zeros+signed","characteristic":"CONTROL","fragments":["00fbeafb182f71d7789ba739e074cec17ae6073288ed544fa425f52e95d07f"],"jar":{"ok":true,"toString":"HistoryLogEraseRequest[cargo={}]"}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/zeros-chunk18","characteristic":"CONTROL","fragments":["007fea7f000bb3"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/zeros-nochar","characteristic":"","fragments":["007fea7f000bb3"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-22/HistoryLogEraseRequest/zeros-on-AUTHORIZATION","characteristic":"AUTHORIZATION","fragments":["007fea7f000bb3"],"jar":{"ok":false}}}

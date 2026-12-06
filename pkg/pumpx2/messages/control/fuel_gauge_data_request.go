@@ -23,9 +23,10 @@ func NewFuelGaugeDataRequest() *FuelGaugeDataRequest {
 	return m
 }
 
-// Parse implements messages.Message. As in pumpX2 it keeps a signed
-// request's trailer, so only an empty payload parses.
+// Parse implements messages.Message. As in pumpX2 it first drops a signed
+// request's 24-byte trailer, so only an empty payload parses.
 func (m *FuelGaugeDataRequest) Parse(raw []byte) error {
+	raw = messages.RemoveSignedRequestHmacBytes(fuelGaugeDataRequestProps, raw)
 	if len(raw) != fuelGaugeDataRequestProps.Size {
 		return messages.InvalidLength("FuelGaugeDataRequest", len(raw), fuelGaugeDataRequestProps.Size)
 	}
