@@ -1,14 +1,14 @@
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/long","characteristic":"CONTROL","fragments":["00d5d0d501b68b56"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/ones","characteristic":"CONTROL","fragments":["0070d0700051a1"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/rand1","characteristic":"CONTROL","fragments":["0075d07500a45e"],"jar":{"ok":false}}}
-{"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/rand1+signed","characteristic":"CONTROL","fragments":["00e2d0e218b7e0f9caec0b7590b9f82e610a335f8cf924f9b5b79fefa35400"],"jar":{"ok":false}}}
+{"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/rand1+signed","characteristic":"CONTROL","fragments":["00e2d0e218b7e0f9caec0b7590b9f82e610a335f8cf924f9b5b79fefa35400"],"jar":{"ok":true,"toString":"FuelGaugeDataRequest[cargo={}]"}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/rand2","characteristic":"CONTROL","fragments":["0093d09300b0e4"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/small1","characteristic":"CONTROL","fragments":["0088d08800393b"],"jar":{"ok":false}}}
-{"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/small1+signed","characteristic":"CONTROL","fragments":["0017d01718e68709521621a8bbb0169c5faad07f96e37b9ac568cf1d5e9edc"],"jar":{"ok":false}}}
+{"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/small1+signed","characteristic":"CONTROL","fragments":["0017d01718e68709521621a8bbb0169c5faad07f96e37b9ac568cf1d5e9edc"],"jar":{"ok":true,"toString":"FuelGaugeDataRequest[cargo={}]"}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/small2","characteristic":"CONTROL","fragments":["00f6d0f6006f10"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/sparse","characteristic":"CONTROL","fragments":["00cfd0cf0062af"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/zeros","characteristic":"CONTROL","fragments":["002cd02c0083ea"],"jar":{"ok":false}}}
-{"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/zeros+signed","characteristic":"CONTROL","fragments":["00e0d0e01857b574e216ce9615addf8c757660d719e74357d14c8d402eac8a"],"jar":{"ok":false}}}
+{"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/zeros+signed","characteristic":"CONTROL","fragments":["00e0d0e01857b574e216ce9615addf8c757660d719e74357d14c8d402eac8a"],"jar":{"ok":true,"toString":"FuelGaugeDataRequest[cargo={}]"}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/zeros-chunk18","characteristic":"CONTROL","fragments":["00d5d0d500da43"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/zeros-nochar","characteristic":"","fragments":["00d5d0d500da43"],"jar":{"ok":false}}}
 {"parse":{"key":"CONTROL/-48/FuelGaugeDataRequest/zeros-on-AUTHORIZATION","characteristic":"AUTHORIZATION","fragments":["00d5d0d500da43"],"jar":{"ok":false}}}

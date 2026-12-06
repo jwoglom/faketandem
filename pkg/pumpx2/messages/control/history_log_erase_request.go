@@ -23,8 +23,10 @@ func NewHistoryLogEraseRequest() *HistoryLogEraseRequest {
 	return m
 }
 
-// Parse implements messages.Message. A payload of any length parses.
+// Parse implements messages.Message. As in pumpX2 it first drops a signed
+// request's 24-byte trailer. A payload of any length parses.
 func (m *HistoryLogEraseRequest) Parse(raw []byte) error {
+	raw = messages.RemoveSignedRequestHmacBytes(historyLogEraseRequestProps, raw)
 	m.SetCargo(raw)
 	return nil
 }

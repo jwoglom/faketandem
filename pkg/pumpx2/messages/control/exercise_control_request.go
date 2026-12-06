@@ -37,9 +37,11 @@ func NewExerciseControlRequest(requestType, choiceType int32) *ExerciseControlRe
 	return m
 }
 
-// Parse implements messages.Message. A payload of any length parses, its
-// first two bytes read where present.
+// Parse implements messages.Message. As in pumpX2 it first drops a signed
+// request's 24-byte trailer. A payload of any length parses, its first two
+// bytes read where present.
 func (m *ExerciseControlRequest) Parse(raw []byte) error {
+	raw = messages.RemoveSignedRequestHmacBytes(exerciseControlRequestProps, raw)
 	m.SetCargo(raw)
 	if len(raw) >= 1 {
 		m.RequestType = int32(int8(raw[0]))
