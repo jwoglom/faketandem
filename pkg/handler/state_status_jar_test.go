@@ -194,6 +194,43 @@ func TestTempRateResponse_DerivedFromState(t *testing.T) {
 	assertCargoInt(t, parsed, 3600, "duration")
 }
 
+// TestTempRateStatusResponse_DerivedFromState checks that the status query a
+// driver reads its temp basal from reports the temp rate SetTempRateRequest set,
+// and nothing once there is none.
+func TestTempRateStatusResponse_DerivedFromState(t *testing.T) {
+	bridge := testBridge(t)
+
+	pumpState := state.NewPumpState()
+
+	parsed := handleAndParse(t, bridge, NewTempRateStatusHandler(bridge), pumpState)
+	if parsed.MessageType != "TempRateStatusResponse" {
+		t.Fatalf("parsed back as %q", parsed.MessageType)
+	}
+	if active, ok := cargoBool(parsed, "active"); !ok || active {
+		t.Errorf("expected active=false for a pump with no temp rate, got %v (ok=%v)", active, ok)
+	}
+
+	start := time.Now()
+	pumpState.SetBasalState(&state.BasalState{
+		CurrentRate:      1.0,
+		TempBasalActive:  true,
+		TempBasalRate:    0.5,
+		TempBasalPercent: 50,
+		TempBasalStart:   start,
+		TempBasalEnd:     start.Add(30 * time.Minute),
+		TempRateID:       7,
+	})
+
+	parsed = handleAndParse(t, bridge, NewTempRateStatusHandler(bridge), pumpState)
+	if active, ok := cargoBool(parsed, "active"); !ok || !active {
+		t.Errorf("expected active=true after setting a temp rate, got %v (ok=%v)", active, ok)
+	}
+	assertCargoInt(t, parsed, 7, "tempRateId")
+	assertCargoInt(t, parsed, 50, "percentage")
+	assertCargoInt(t, parsed, int64(pumpState.PumpTimeFor(start)), "startTimeRaw")
+	assertCargoInt(t, parsed, 1800, "duration")
+}
+
 // TestControlIQInfo_DerivedFromState checks that closed loop is reported off by
 // default. A driver that reads closedLoopEnabled=true sets "use Control-IQ" and
 // then refuses to enact temp basals or manual boluses at all.

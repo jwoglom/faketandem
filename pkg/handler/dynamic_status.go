@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"math"
 
@@ -190,14 +192,34 @@ func (h *TempRateStatusHandler) RequiresAuth() bool {
 	return true
 }
 
-// HandleMessage returns dynamic temp rate status
+// HandleMessage returns the temp rate in force, from pump state.
+//
+// TempRateStatusResponse has only a raw byte[] constructor, so the 16 bytes
+// are built here in the order pumpX2 parses them: active, tempRateId (u16),
+// percentage, startTimeRaw (pump-epoch seconds, u32), secondsSincePumpReset
+// (u32) and duration (u32), all little-endian.
+//
+// As in TempRateResponse, duration's unit is undocumented and no capture of an
+// active temp rate settles it; seconds is used, as there. Every temp-rate field
+// is zero once the temp rate is over, and the time since reset is always the
+// pump's own.
 func (h *TempRateStatusHandler) HandleMessage(msg *pumpx2.ParsedMessage, pumpState *state.PumpState) (*Response, error) {
-	// TempRateStatusResponse only has a no-arg constructor and a raw byte[]
-	// constructor -- no named fields are reachable via cliparser, so this
-	// can't convey the actual temp rate state. Send zeroed raw bytes
-	// (size=16, matching the no-arg-equivalent cargo).
+	temp := pumpState.GetTempRate()
+
+	raw := make([]byte, 16)
+	if temp.Active {
+		raw[0] = 1
+		binary.LittleEndian.PutUint16(raw[1:3], uint16(temp.TempRateID))
+		raw[3] = byte(temp.Percent)
+		binary.LittleEndian.PutUint32(raw[4:8], pumpState.PumpTimeFor(temp.StartTime))
+		if !temp.EndTime.IsZero() && !temp.StartTime.IsZero() {
+			binary.LittleEndian.PutUint32(raw[12:16], uint32(temp.EndTime.Sub(temp.StartTime).Seconds()))
+		}
+	}
+	binary.LittleEndian.PutUint32(raw[8:12], pumpState.GetTimeSinceReset())
+
 	cargo := map[string]interface{}{
-		"raw": "00000000000000000000000000000000",
+		"raw": hex.EncodeToString(raw),
 	}
 
 	response, err := h.bridge.EncodeMessage(msg.TxID, "TempRateStatusResponse", cargo)
