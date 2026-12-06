@@ -1,4 +1,4 @@
-{"parse":{"key":"CONTROL/-124/UserInteractionRequest/zeros-on-CURRENT_STATUS","characteristic":"CURRENT_STATUS","fragments":["009c849c008076"],"jar":{"ok":true,"toString":"PumpVersionBRequest[cargo={}]"}}}
+{"parse":{"key":"CONTROL/-124/UserInteractionRequest/zeros-on-CURRENT_STATUS","characteristic":"CURRENT_STATUS","fragments":["0081848100af03"],"jar":{"ok":true,"toString":"PumpVersionBRequest[cargo={}]"}}}
 {"parse":{"key":"CURRENT_STATUS/-124/PumpVersionBRequest/long","characteristic":"CURRENT_STATUS","fragments":["006484640185be26"],"jar":{"ok":false}}}
 {"parse":{"key":"CURRENT_STATUS/-124/PumpVersionBRequest/ones","characteristic":"CURRENT_STATUS","fragments":["00b984b900938f"],"jar":{"ok":true,"toString":"PumpVersionBRequest[cargo={}]"}}}
 {"parse":{"key":"CURRENT_STATUS/-124/PumpVersionBRequest/rand1","characteristic":"CURRENT_STATUS","fragments":["00c284c200305b"],"jar":{"ok":true,"toString":"PumpVersionBRequest[cargo={}]"}}}

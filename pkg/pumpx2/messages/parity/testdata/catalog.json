@@ -17527,6 +17527,504 @@
    "constructors": [
     {
      "params": []
+    }
+   ],
+   "emptyToString": "FuelGaugeDataRequest[cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.request.control.FuelGaugeDataRequest",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "request.control.FuelGaugeDataRequest",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -48,
+    "response": "response.control.FuelGaugeDataResponse",
+    "signed": true,
+    "size": 0,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "REQUEST",
+    "variableSize": false
+   },
+   "simpleName": "FuelGaugeDataRequest"
+  },
+  {
+   "constructors": [
+    {
+     "params": [
+      {
+       "name": "batteryVoltage",
+       "type": "int"
+      },
+      {
+       "name": "batteryCurrent",
+       "type": "int"
+      },
+      {
+       "name": "remainingChargeCapacity",
+       "type": "int"
+      },
+      {
+       "name": "fullChargeCapacity",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "params": [
+      {
+       "name": "raw",
+       "type": "byte[]"
+      }
+     ]
+    },
+    {
+     "params": []
+    }
+   ],
+   "emptyToString": "FuelGaugeDataResponse[batteryCurrent=0,batteryVoltage=0,fullChargeCapacity=0,remainingChargeCapacity=0,cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "response.control.FuelGaugeDataResponse",
+     "name": "batteryCurrent",
+     "type": "int"
+    },
+    {
+     "declaredIn": "response.control.FuelGaugeDataResponse",
+     "name": "batteryVoltage",
+     "type": "int"
+    },
+    {
+     "declaredIn": "response.control.FuelGaugeDataResponse",
+     "name": "fullChargeCapacity",
+     "type": "int"
+    },
+    {
+     "declaredIn": "response.control.FuelGaugeDataResponse",
+     "name": "remainingChargeCapacity",
+     "type": "int"
+    },
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.response.control.FuelGaugeDataResponse",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "response.control.FuelGaugeDataResponse",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -47,
+    "request": "request.control.FuelGaugeDataRequest",
+    "signed": false,
+    "size": 8,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "RESPONSE",
+    "variableSize": false
+   },
+   "simpleName": "FuelGaugeDataResponse"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    },
+    {
+     "params": [
+      {
+       "name": "glucoseUOM",
+       "type": "int"
+      },
+      {
+       "name": "languageSelected",
+       "type": "int"
+      },
+      {
+       "name": "regionSetting",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "emptyToString": "SetLocalizationRequest[glucoseUOM=0,languageSelected=0,regionSetting=0,cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "request.control.SetLocalizationRequest",
+     "name": "glucoseUOM",
+     "type": "int"
+    },
+    {
+     "declaredIn": "request.control.SetLocalizationRequest",
+     "name": "languageSelected",
+     "type": "int"
+    },
+    {
+     "declaredIn": "request.control.SetLocalizationRequest",
+     "name": "regionSetting",
+     "type": "int"
+    },
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.request.control.SetLocalizationRequest",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "request.control.SetLocalizationRequest",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -118,
+    "response": "response.control.SetLocalizationResponse",
+    "signed": true,
+    "size": 3,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "REQUEST",
+    "variableSize": true
+   },
+   "simpleName": "SetLocalizationRequest"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    },
+    {
+     "params": [
+      {
+       "name": "raw",
+       "type": "byte[]"
+      }
+     ]
+    }
+   ],
+   "emptyToString": "SetLocalizationResponse[status=0,cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "response.control.SetLocalizationResponse",
+     "name": "status",
+     "type": "int"
+    },
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.response.control.SetLocalizationResponse",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "response.control.SetLocalizationResponse",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -117,
+    "request": "request.control.SetLocalizationRequest",
+    "signed": false,
+    "size": 1,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "RESPONSE",
+    "variableSize": true
+   },
+   "simpleName": "SetLocalizationResponse"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    }
+   ],
+   "emptyToString": "HistoryLogEraseRequest[cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.request.control.HistoryLogEraseRequest",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "request.control.HistoryLogEraseRequest",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -22,
+    "response": "response.control.HistoryLogEraseResponse",
+    "signed": true,
+    "size": 0,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "REQUEST",
+    "variableSize": true
+   },
+   "simpleName": "HistoryLogEraseRequest"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    },
+    {
+     "params": [
+      {
+       "name": "raw",
+       "type": "byte[]"
+      }
+     ]
+    }
+   ],
+   "emptyToString": "HistoryLogEraseResponse[status=0,cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "response.control.HistoryLogEraseResponse",
+     "name": "status",
+     "type": "int"
+    },
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.response.control.HistoryLogEraseResponse",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "response.control.HistoryLogEraseResponse",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -21,
+    "request": "request.control.HistoryLogEraseRequest",
+    "signed": false,
+    "size": 1,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "RESPONSE",
+    "variableSize": true
+   },
+   "simpleName": "HistoryLogEraseResponse"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    },
+    {
+     "params": [
+      {
+       "name": "requestType",
+       "type": "int"
+      },
+      {
+       "name": "choiceType",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "emptyToString": "ExerciseControlRequest[choiceType=0,requestType=0,cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "request.control.ExerciseControlRequest",
+     "name": "choiceType",
+     "type": "int"
+    },
+    {
+     "declaredIn": "request.control.ExerciseControlRequest",
+     "name": "requestType",
+     "type": "int"
+    },
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.request.control.ExerciseControlRequest",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "request.control.ExerciseControlRequest",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -10,
+    "response": "response.control.ExerciseControlResponse",
+    "signed": true,
+    "size": 2,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "REQUEST",
+    "variableSize": true
+   },
+   "simpleName": "ExerciseControlRequest"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    },
+    {
+     "params": [
+      {
+       "name": "raw",
+       "type": "byte[]"
+      }
+     ]
+    }
+   ],
+   "emptyToString": "ExerciseControlResponse[status=0,cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "response.control.ExerciseControlResponse",
+     "name": "status",
+     "type": "int"
+    },
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.response.control.ExerciseControlResponse",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "response.control.ExerciseControlResponse",
+   "props": {
+    "characteristic": "CONTROL",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -9,
+    "request": "request.control.ExerciseControlRequest",
+    "signed": false,
+    "size": 1,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "RESPONSE",
+    "variableSize": true
+   },
+   "simpleName": "ExerciseControlResponse"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    }
+   ],
+   "emptyToString": "CGMInfoStringsRequest[cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.request.currentStatus.CGMInfoStringsRequest",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "request.currentStatus.CGMInfoStringsRequest",
+   "props": {
+    "characteristic": "CURRENT_STATUS",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -122,
+    "response": "response.currentStatus.CGMInfoStringsResponse",
+    "signed": false,
+    "size": 0,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "REQUEST",
+    "variableSize": false
+   },
+   "simpleName": "CGMInfoStringsRequest"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
+    },
+    {
+     "params": [
+      {
+       "name": "raw",
+       "type": "byte[]"
+      }
+     ]
+    }
+   ],
+   "emptyToString": "CGMInfoStringsResponse[cargo={}]",
+   "fields": [
+    {
+     "declaredIn": "Message",
+     "name": "cargo",
+     "type": "byte[]"
+    }
+   ],
+   "hierarchy": [
+    "com.jwoglom.pumpx2.pump.messages.response.currentStatus.CGMInfoStringsResponse",
+    "com.jwoglom.pumpx2.pump.messages.Message",
+    "java.lang.Object"
+   ],
+   "name": "response.currentStatus.CGMInfoStringsResponse",
+   "props": {
+    "characteristic": "CURRENT_STATUS",
+    "minApi": "API_V2_1",
+    "modifiesInsulinDelivery": false,
+    "opCode": -121,
+    "request": "request.currentStatus.CGMInfoStringsRequest",
+    "signed": false,
+    "size": 0,
+    "stream": false,
+    "supportedDevices": "ALL",
+    "type": "RESPONSE",
+    "variableSize": true
+   },
+   "simpleName": "CGMInfoStringsResponse"
+  },
+  {
+   "constructors": [
+    {
+     "params": []
     },
     {
      "params": [
@@ -18291,6 +18789,31 @@
    "name": "SET_RUNTIME_CONFIG",
    "request": "request.control.SetRuntimeConfigRequest",
    "response": "response.control.SetRuntimeConfigResponse"
+  },
+  {
+   "name": "FUEL_GAUGE_DATA",
+   "request": "request.control.FuelGaugeDataRequest",
+   "response": "response.control.FuelGaugeDataResponse"
+  },
+  {
+   "name": "SET_LOCALIZATION",
+   "request": "request.control.SetLocalizationRequest",
+   "response": "response.control.SetLocalizationResponse"
+  },
+  {
+   "name": "HISTORY_LOG_ERASE",
+   "request": "request.control.HistoryLogEraseRequest",
+   "response": "response.control.HistoryLogEraseResponse"
+  },
+  {
+   "name": "EXERCISE_CONTROL",
+   "request": "request.control.ExerciseControlRequest",
+   "response": "response.control.ExerciseControlResponse"
+  },
+  {
+   "name": "CGM_INFO_STRINGS",
+   "request": "request.currentStatus.CGMInfoStringsRequest",
+   "response": "response.currentStatus.CGMInfoStringsResponse"
   }
  ],
  "opcodes": [
@@ -18303,6 +18826,16 @@
    "characteristic": "CURRENT_STATUS",
    "class": "response.currentStatus.PumpVersionBResponse",
    "opcode": -123
+  },
+  {
+   "characteristic": "CURRENT_STATUS",
+   "class": "request.currentStatus.CGMInfoStringsRequest",
+   "opcode": -122
+  },
+  {
+   "characteristic": "CURRENT_STATUS",
+   "class": "response.currentStatus.CGMInfoStringsResponse",
+   "opcode": -121
   },
   {
    "characteristic": "CURRENT_STATUS",
@@ -19101,6 +19634,16 @@
   },
   {
    "characteristic": "CONTROL",
+   "class": "request.control.SetLocalizationRequest",
+   "opcode": -118
+  },
+  {
+   "characteristic": "CONTROL",
+   "class": "response.control.SetLocalizationResponse",
+   "opcode": -117
+  },
+  {
+   "characteristic": "CONTROL",
    "class": "request.control.EnterChangeCartridgeModeRequest",
    "opcode": -112
   },
@@ -19401,6 +19944,16 @@
   },
   {
    "characteristic": "CONTROL",
+   "class": "request.control.FuelGaugeDataRequest",
+   "opcode": -48
+  },
+  {
+   "characteristic": "CONTROL",
+   "class": "response.control.FuelGaugeDataResponse",
+   "opcode": -47
+  },
+  {
+   "characteristic": "CONTROL",
    "class": "request.control.SetQuickBolusSettingsRequest",
    "opcode": -46
   },
@@ -19511,6 +20064,16 @@
   },
   {
    "characteristic": "CONTROL",
+   "class": "request.control.HistoryLogEraseRequest",
+   "opcode": -22
+  },
+  {
+   "characteristic": "CONTROL",
+   "class": "response.control.HistoryLogEraseResponse",
+   "opcode": -21
+  },
+  {
+   "characteristic": "CONTROL",
    "class": "request.control.SetActiveIDPRequest",
    "opcode": -20
   },
@@ -19558,6 +20121,16 @@
    "characteristic": "CONTROL",
    "class": "response.control.PlaySoundResponse",
    "opcode": -11
+  },
+  {
+   "characteristic": "CONTROL",
+   "class": "request.control.ExerciseControlRequest",
+   "opcode": -10
+  },
+  {
+   "characteristic": "CONTROL",
+   "class": "response.control.ExerciseControlResponse",
+   "opcode": -9
   },
   {
    "characteristic": "CONTROL",

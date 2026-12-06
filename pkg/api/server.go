@@ -4,11 +4,13 @@ package api
 import (
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/jwoglom/faketandem/pkg/bluetooth"
 	"github.com/jwoglom/faketandem/pkg/settings"
@@ -73,19 +75,97 @@ type BleEvent struct {
 	LongTermKey    string `json:"long_term_key,omitempty"`
 }
 
-// wsClient is one connected websocket. Its writeMtx serializes writes to that
-// socket, which gorilla/websocket requires and which a shared server-wide lock
-// would only accidentally provide.
+// clientQueueSize is how many frames may wait for one websocket client before
+// the server gives up on it. It is generous so that a burst (a pairing
+// handshake, a bolus) never drops a client that is reading normally.
+const clientQueueSize = 512
+
+// clientWriteTimeout bounds one frame's write to a socket. A client that has
+// stopped reading fills its TCP buffers, and without a deadline the write
+// would block forever. A variable so tests can shorten it.
+var clientWriteTimeout = 10 * time.Second
+
+var (
+	errClientClosed  = errors.New("websocket client closed")
+	errClientTooSlow = errors.New("websocket client is not reading; dropped it")
+)
+
+// wsClient is one connected websocket. Frames for it go through out to its
+// own writer goroutine, so sending to it never blocks the caller.
+//
+// Broadcasts used to write on the caller's goroutine with no deadline. The
+// caller is often the emulator's message path: the virtual transport's
+// attach handler, the BLE write handler. A client that connected and then
+// stopped reading (a harness that only reads while it waits for a reply)
+// filled its socket buffer after a few hours of events, and the next
+// broadcast blocked for good. Under the virtual transport that froze the
+// connection right after attach_ack, before the central could subscribe:
+// attached, nothing subscribed, and every later connect refused as busy.
 type wsClient struct {
-	conn     *websocket.Conn
-	writeMtx sync.Mutex
+	conn      *websocket.Conn
+	out       chan []byte
+	done      chan struct{}
+	closeOnce sync.Once
 }
 
-// send writes one already-marshaled frame to this client.
+func newWSClient(conn *websocket.Conn) *wsClient {
+	return &wsClient{
+		conn: conn,
+		out:  make(chan []byte, clientQueueSize),
+		done: make(chan struct{}),
+	}
+}
+
+// send queues one already-marshaled frame for this client. It never blocks:
+// a client whose queue is full has stopped reading, so it is closed and
+// dropped instead of stalling everyone else.
 func (c *wsClient) send(data []byte) error {
-	c.writeMtx.Lock()
-	defer c.writeMtx.Unlock()
-	return c.conn.WriteMessage(websocket.TextMessage, data)
+	select {
+	case <-c.done:
+		return errClientClosed
+	default:
+	}
+	select {
+	case c.out <- data:
+		return nil
+	case <-c.done:
+		return errClientClosed
+	default:
+		c.close()
+		return errClientTooSlow
+	}
+}
+
+// writeLoop writes queued frames in order until the client closes or a write
+// fails or times out.
+func (c *wsClient) writeLoop() {
+	defer c.close()
+	for {
+		select {
+		case data := <-c.out:
+			if err := c.conn.SetWriteDeadline(time.Now().Add(clientWriteTimeout)); err != nil {
+				return
+			}
+			if err := c.conn.WriteMessage(websocket.TextMessage, data); err != nil {
+				log.Infof("Dropping websocket client: %v", err)
+				return
+			}
+		case <-c.done:
+			return
+		}
+	}
+}
+
+// close stops the writer and closes the socket, which also ends the reader
+// and so removes the client. It is safe to call more than once and from any
+// goroutine; gorilla/websocket allows Close concurrently with other calls.
+func (c *wsClient) close() {
+	c.closeOnce.Do(func() {
+		close(c.done)
+		if err := c.conn.Close(); err != nil {
+			log.Debugf("Error closing websocket: %v", err)
+		}
+	})
 }
 
 // New creates a new API server
@@ -113,11 +193,12 @@ func (s *Server) snapshotClients() []*wsClient {
 	return out
 }
 
-// broadcast sends data to every connected client.
+// broadcast queues data for every connected client. It never blocks on a
+// client, so it is safe to call from the emulator's message path.
 func (s *Server) broadcast(data []byte) {
 	for _, c := range s.snapshotClients() {
 		if err := c.send(data); err != nil {
-			log.Errorf("Failed to send websocket message: %v", err)
+			log.Warnf("Failed to send websocket message: %v", err)
 		}
 	}
 }
@@ -317,7 +398,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	client := &wsClient{conn: ws}
+	client := newWSClient(ws)
+	go client.writeLoop()
 
 	s.mtx.Lock()
 	s.clients[ws] = client
@@ -367,9 +449,7 @@ func (s *Server) sendStateTo(c *wsClient) {
 func (s *Server) reader(c *wsClient) {
 	defer func() {
 		s.removeClient(c.conn)
-		if err := c.conn.Close(); err != nil {
-			log.Debugf("Error closing websocket: %v", err)
-		}
+		c.close()
 	}()
 
 	for {

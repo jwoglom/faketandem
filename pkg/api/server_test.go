@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -253,4 +254,125 @@ func get(t *testing.T, url string) string {
 		t.Fatalf("%s: %d %s", url, resp.StatusCode, body)
 	}
 	return string(body)
+}
+
+// TestStalledClientDoesNotBlockBroadcasts is the tandemkit-stress wedge: a
+// client that connects and then never reads (a harness that only reads while
+// it waits for a reply) fills its socket buffers, and a broadcast written on
+// the caller's goroutine with no deadline then blocks forever. The caller is
+// the emulator's message path, so under the virtual transport the central's
+// connection froze right after attach_ack. Broadcasts must keep returning,
+// a reading client must keep getting events, and the stalled one is dropped.
+func TestStalledClientDoesNotBlockBroadcasts(t *testing.T) {
+	restore := clientWriteTimeout
+	clientWriteTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { clientWriteTimeout = restore })
+
+	server := New(&fakeTransport{})
+	srv := httptest.NewServer(wsMux(server))
+	defer srv.Close()
+
+	stalled := dialWS(t, srv) // never read from again
+	_ = stalled
+	reader := dialWS(t, srv)
+	waitForClients(t, server, 2)
+
+	// Keep the reading client drained, as the web UI would be.
+	received := make(chan BleEvent, 16)
+	var readCount atomic.Int64
+	go func() {
+		for {
+			if err := reader.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+				return
+			}
+			_, data, err := reader.ReadMessage()
+			if err != nil {
+				return
+			}
+			var event BleEvent
+			if json.Unmarshal(data, &event) != nil {
+				continue
+			}
+			if event.Type == "marker" {
+				received <- event
+			} else {
+				readCount.Add(1)
+			}
+		}
+	}()
+
+	// Far more than loopback socket buffers hold: 64 MiB in 32 KiB frames.
+	// Every 64 frames the sender lets the reading client catch up, so only
+	// the client that stopped reading falls behind.
+	payload := strings.Repeat("x", 32*1024)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 1; i <= 2048; i++ {
+			server.SendEvent(BleEvent{Type: "write", Data: payload})
+			if i%64 != 0 {
+				continue
+			}
+			for deadline := time.Now().Add(5 * time.Second); readCount.Load() < int64(i); {
+				if time.Now().After(deadline) {
+					return
+				}
+				time.Sleep(time.Millisecond)
+			}
+		}
+		server.SendEvent(BleEvent{Type: "marker", Message: "after the flood"})
+	}()
+
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("broadcast blocked behind a client that stopped reading")
+	}
+
+	select {
+	case event := <-received:
+		if event.Message != "after the flood" {
+			t.Fatalf("reading client got %+v, want the marker", event)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the reading client stopped receiving events")
+	}
+
+	// The stalled client is dropped; the reading one stays.
+	waitForClients(t, server, 1)
+}
+
+// TestSendToAClosedClientDoesNotBlock covers the window between a client
+// being closed and its reader removing it: a broadcast in that window must
+// return at once rather than wait on a writer that has exited.
+func TestSendToAClosedClientDoesNotBlock(t *testing.T) {
+	server := New(&fakeTransport{})
+	srv := httptest.NewServer(wsMux(server))
+	defer srv.Close()
+
+	_ = dialWS(t, srv)
+	waitForClients(t, server, 1)
+	clients := server.snapshotClients()
+	if len(clients) != 1 {
+		t.Fatalf("want 1 client, have %d", len(clients))
+	}
+	c := clients[0]
+	c.close()
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < clientQueueSize*2; i++ {
+			if err := c.send([]byte(`{}`)); err == nil {
+				t.Error("send to a closed client reported success")
+				return
+			}
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("send to a closed client blocked")
+	}
+	waitForClients(t, server, 0)
 }

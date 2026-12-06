@@ -1,0 +1,15 @@
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/long","characteristic":"CURRENT_STATUS","fragments":["0016861601ebd6f0"],"jar":{"ok":false}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/ones","characteristic":"CURRENT_STATUS","fragments":["004d864d00f63e"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/rand1","characteristic":"CURRENT_STATUS","fragments":["009f869f00b34d"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/rand2","characteristic":"CURRENT_STATUS","fragments":["00008600006645"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/small1","characteristic":"CURRENT_STATUS","fragments":["00638663001f1b"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/small2","characteristic":"CURRENT_STATUS","fragments":["0030863000f340"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/sparse","characteristic":"CURRENT_STATUS","fragments":["002986290018f9"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/zeros","characteristic":"CURRENT_STATUS","fragments":["0079867900a7f7"],"jar":{"ok":true,"toString":"CGMInfoStringsRequest[cargo={}]"}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/zeros-nochar","characteristic":"","fragments":["002786270017da"],"jar":{"ok":false}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/zeros-on-AUTHORIZATION","characteristic":"AUTHORIZATION","fragments":["002786270017da"],"jar":{"ok":false}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/zeros-on-CONTROL","characteristic":"CONTROL","fragments":["002786270017da"],"jar":{"ok":false}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/zeros-on-CONTROL_STREAM","characteristic":"CONTROL_STREAM","fragments":["002786270017da"],"jar":{"ok":false}}}
+{"parse":{"key":"CURRENT_STATUS/-122/CGMInfoStringsRequest/zeros-on-HISTORY_LOG","characteristic":"HISTORY_LOG","fragments":["002786270017da"],"jar":{"ok":false}}}
+{"encode":{"key":"CGMInfoStringsRequest/no-such-arity","txId":39,"message":"CGMInfoStringsRequest","params":"{\"x00\":1,\"x01\":1,\"x02\":1,\"x03\":1,\"x04\":1,\"x05\":1,\"x06\":1,\"x07\":1,\"x08\":1,\"x09\":1,\"x10\":1,\"x11\":1,\"x12\":1}","jar":{"ok":false}}}
+{"encode":{"key":"CGMInfoStringsRequest/noargs","txId":172,"message":"CGMInfoStringsRequest","params":"{}","jar":{"ok":true,"messageName":"CGMInfoStringsRequest","txId":"-84","packets":["00ac86ac00751d"],"characteristic":"7b83fff6-9f77-4e5c-8064-aae2c24838b9"}}}
