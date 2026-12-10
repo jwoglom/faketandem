@@ -77,7 +77,7 @@ func TestEncodeRecord_AgainstCapturedRecords(t *testing.T) {
 				TypeID: HistoryTempRateActivated, PumpTime: 579777478, Sequence: 449311, SourceNibble: 1,
 				Data: map[string]interface{}{
 					"percent": 50.0, "durationMilliseconds": 7200000.0,
-					"unknown": 2, "tempRateId": 21,
+					"unknown18": 2, "tempRateId": 21,
 				},
 			},
 			want: "0210c6b38e221fdb06000000484200badb4a0200150000000000",
@@ -86,7 +86,7 @@ func TestEncodeRecord_AgainstCapturedRecords(t *testing.T) {
 			name: "TempRateCompleted",
 			entry: HistoryLogEntry{
 				TypeID: HistoryTempRateCompleted, PumpTime: 579784686, Sequence: 449606, SourceNibble: 1,
-				Data:   map[string]interface{}{"unknown": 3, "tempRateId": 21, "timeLeft": 0},
+				Data: map[string]interface{}{"stopReason": 3, "tempRateId": 21, "timeLeft": 0},
 			},
 			want: "0f10eecf8e2246dc060003001500000000000000000000000000",
 		},
@@ -114,7 +114,7 @@ func TestEncodeRecord_AgainstCapturedRecords(t *testing.T) {
 			name: "PumpingResumed",
 			entry: HistoryLogEntry{
 				TypeID: HistoryPumpingResumed, PumpTime: 446032479, Sequence: 182692,
-				Data:   map[string]interface{}{"preResumeState": 100, "insulinAmount": 180},
+				Data: map[string]interface{}{"preResumeState": 100, "insulinAmount": 180},
 			},
 			want: "0c005fea951aa4c9020064000000b40000000000000000000000",
 		},
@@ -181,7 +181,7 @@ func TestEncodeRecord_AgainstCapturedRecords(t *testing.T) {
 			name: "SetTempRateResponse",
 			entry: HistoryLogEntry{
 				TypeID: HistorySetTempRateResponse, PumpTime: 591098918, Sequence: 723593, SourceNibble: 1,
-				Data:   map[string]interface{}{"status": 0, "unknown11": 0, "tempRateId": 5014},
+				Data: map[string]interface{}{"status": 0, "unknown11": 0, "tempRateId": 5014},
 			},
 			want: "351126743b23890a0b0000009613000000000000000000000000",
 		},
@@ -189,7 +189,7 @@ func TestEncodeRecord_AgainstCapturedRecords(t *testing.T) {
 			name: "SetTempRateResponseRefused",
 			entry: HistoryLogEntry{
 				TypeID: HistorySetTempRateResponse, PumpTime: 591099216, Sequence: 723628, SourceNibble: 1,
-				Data:   map[string]interface{}{"status": 1, "unknown11": 1, "tempRateId": 0},
+				Data: map[string]interface{}{"status": 1, "unknown11": 1, "tempRateId": 0},
 			},
 			want: "351150753b23ac0a0b0001010000000000000000000000000000",
 		},
@@ -209,6 +209,22 @@ func TestEncodeRecord_AgainstCapturedRecords(t *testing.T) {
 // BolexCompletedHistoryLog parses. No record captured from a real pump exists
 // (TandemKit #424), so this one is synthetic: the end of the captured
 // extended bolus above, 480 minutes later.
+// TestEncodeRecord_TempRateActivatedUnknownBytes: the emulator's own records
+// name no unknown18, so they carry the 2 every real record has, and unknown22
+// lands in the record's last four bytes.
+func TestEncodeRecord_TempRateActivatedUnknownBytes(t *testing.T) {
+	entry := HistoryLogEntry{
+		TypeID: HistoryTempRateActivated, PumpTime: 579777478, Sequence: 449311,
+		Data: map[string]interface{}{
+			"percent": 50.0, "durationMilliseconds": 7200000.0, "tempRateId": 4248, "unknown22": 11.5,
+		},
+	}
+	want := "0200c6b38e221fdb06000000484200badb4a0200981000003841"
+	if got := hex.EncodeToString(entry.EncodeRecord()); got != want {
+		t.Errorf("EncodeRecord() =\n  %s\nwant\n  %s", got, want)
+	}
+}
+
 func TestEncodeRecord_BolexCompleted(t *testing.T) {
 	entry := HistoryLogEntry{
 		TypeID: HistoryBolexCompleted, PumpTime: 543715895 + 480*60, Sequence: 68928, SourceNibble: 1,

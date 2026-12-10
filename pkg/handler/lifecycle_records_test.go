@@ -71,9 +71,16 @@ func stopTempRate(t *testing.T, router *Router) {
 func assertTempRateCompleted(t *testing.T, entry state.HistoryLogEntry, tempRateID int, when time.Time, timeLeftSeconds int) {
 	t.Helper()
 
-	if got, want := len(entry.Data), 2; got != want {
-		t.Errorf("TempRateCompleted has %d wire fields, want exactly %d (tempRateId and timeLeft are all the record format carries); has %v",
+	if got, want := len(entry.Data), 3; got != want {
+		t.Errorf("TempRateCompleted has %d wire fields, want exactly %d (stopReason, tempRateId and timeLeft are all the record format carries); has %v",
 			got, want, entry.Data)
+	}
+	wantStopReason := state.TempRateStopReasonStopped
+	if timeLeftSeconds == 0 {
+		wantStopReason = state.TempRateStopReasonRanOut
+	}
+	if got := entry.Data["stopReason"]; got != wantStopReason {
+		t.Errorf("TempRateCompleted stopReason = %v, want %d", got, wantStopReason)
 	}
 	if got := entry.Data["tempRateId"]; got != tempRateID {
 		t.Errorf("TempRateCompleted tempRateId = %v, want the %d it closed", got, tempRateID)

@@ -236,16 +236,18 @@ func encodeHistoryPayload(payload []byte, typeID int, fields map[string]interfac
 		putFloat32(payload[12:16], fieldFloat(fields, "insulinRequested", "unitsTotal"))
 
 	case HistoryTempRateActivated:
-		// percent f32 @0, durationMilliseconds f32 @4, unknown u16 @8,
-		// tempRateId u16 @10
+		// percent f32 @0, durationMilliseconds f32 @4, unknown18 u16 @8,
+		// tempRateId u16 @10, unknown22 f32 @12. unknown18 is 2 on every
+		// real record seen; unknown22 is a float of unknown meaning.
 		putFloat32(payload[0:4], fieldFloat(fields, "percent", "percentage"))
 		putFloat32(payload[4:8], fieldFloat(fields, "durationMilliseconds", "durationMs"))
-		binary.LittleEndian.PutUint16(payload[8:10], uint16(fieldInt(fields, "unknown")))
+		binary.LittleEndian.PutUint16(payload[8:10], uint16(fieldIntDefault(fields, 2, "unknown18", "unknown")))
 		binary.LittleEndian.PutUint16(payload[10:12], uint16(fieldInt(fields, "tempRateId")))
+		putFloat32(payload[12:16], fieldFloat(fields, "unknown22"))
 
 	case HistoryTempRateCompleted:
-		// unknown u16 @0, tempRateId u16 @2, timeLeft u32 @4
-		binary.LittleEndian.PutUint16(payload[0:2], uint16(fieldInt(fields, "unknown")))
+		// stopReason u16 @0, tempRateId u16 @2, timeLeft u32 @4
+		binary.LittleEndian.PutUint16(payload[0:2], uint16(fieldInt(fields, "stopReason", "unknown")))
 		binary.LittleEndian.PutUint16(payload[2:4], uint16(fieldInt(fields, "tempRateId")))
 		binary.LittleEndian.PutUint32(payload[4:8], uint32(fieldInt(fields, "timeLeft")))
 

@@ -233,8 +233,8 @@ func assertTempRateFields(t *testing.T, entries []map[string]interface{}) {
 	}
 
 	tempOff := recordsOfType(entries, "TempRateCompleted")[0]
-	requireFields(t, tempOff, "tempRateId", "timeLeft")
-	if got, want := len(fieldsOf(tempOff, "data")), 2; got != want {
+	requireFields(t, tempOff, "stopReason", "tempRateId", "timeLeft")
+	if got, want := len(fieldsOf(tempOff, "data")), 3; got != want {
 		t.Errorf("TempRateCompleted has %d wire fields, want exactly %d (the record format has no others)", got, want)
 	}
 	if got := fieldsOf(tempOff, "data")["tempRateId"]; got != fieldsOf(tempOn, "data")["tempRateId"] {
