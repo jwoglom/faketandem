@@ -97,8 +97,8 @@ func TestProtocolPathWritesPumpX2FieldNames(t *testing.T) {
 	// Ending it writes the completion record, naming the temp rate it closes.
 	router.applyStateChange(StateChange{Type: StateChangeBasal, Data: &state.BasalState{CurrentRate: 1.0}})
 	tempOff := lastRecordOfType(t, ps, "TempRateCompleted")
-	hasFields(t, tempOff, "tempRateId", "timeLeft")
-	if got, want := len(tempOff.Data), 2; got != want {
+	hasFields(t, tempOff, "stopReason", "tempRateId", "timeLeft")
+	if got, want := len(tempOff.Data), 3; got != want {
 		t.Errorf("TempRateCompleted has %d wire fields, want exactly %d", got, want)
 	}
 	if got := tempOff.Data["tempRateId"]; got != 4 {

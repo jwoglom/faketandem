@@ -124,14 +124,13 @@ func (ps *PumpState) RecordTempRateActivated(basal *BasalState, profileRate floa
 // RecordTempRateCompleted writes the TempRateCompleted record for a temp rate
 // that has just ended, at the instant `when` on the pump's Clock.
 //
-// Wire fields (TempRateCompletedHistoryLog): tempRateId and timeLeft, and
-// nothing else -- the record's `init(cargo:)` reads a short at cargo 12 and a
-// uint32 at cargo 14, so the rate, the profile rate, the start and the
-// delivered volume have nowhere on the wire to go and are reported as context.
-// timeLeft is how much of the programmed duration was still to run, in
-// milliseconds counted in whole minutes, as Mobi exports carry it: zero for a
-// temp rate that expired on its own, positive for one cut short by a stop or a
-// suspend.
+// Wire fields (TempRateCompletedHistoryLog): stopReason, tempRateId and
+// timeLeft, at cargo 10, 12 and 14, and nothing else, so the rate, the profile
+// rate, the start and the delivered volume have nowhere on the wire to go and
+// are reported as context. timeLeft is how much of the programmed duration was
+// still to run, in milliseconds counted in whole minutes, as Mobi exports carry
+// it: zero for a temp rate that expired on its own, positive for one cut short
+// by a stop or a suspend.
 func (ps *PumpState) RecordTempRateCompleted(temp TempRateSnapshot, profileRate float64, when time.Time) uint32 {
 	if when.IsZero() {
 		when = ps.Now()
@@ -164,10 +163,26 @@ func (ps *PumpState) RecordTempRateCompleted(temp TempRateSnapshot, profileRate 
 
 	return ps.AddHistoryLogEntryAtWithExtra(HistoryTempRateCompleted, "TempRateCompleted", when,
 		map[string]interface{}{
+			"stopReason": tempRateStopReason(temp, when),
 			"tempRateId": temp.TempRateID,
 			"timeLeft":   int(timeLeft.Milliseconds()),
 		},
 		extra)
+}
+
+// TempRate stop reasons seen on real pumps. Their meaning is inferred from
+// when each appears; what a suspend writes is not confirmed, so it takes the
+// cut-short value.
+const (
+	TempRateStopReasonRanOut  = 3
+	TempRateStopReasonStopped = 8
+)
+
+func tempRateStopReason(temp TempRateSnapshot, when time.Time) int {
+	if !temp.EndTime.IsZero() && when.Before(temp.EndTime) {
+		return TempRateStopReasonStopped
+	}
+	return TempRateStopReasonRanOut
 }
 
 // RecordPumpingSuspended writes the PumpingSuspended record for a stop, from

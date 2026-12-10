@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/jwoglom/faketandem/pkg/state"
 )
 
 // recordTime reads a history record's true wall-clock instant.
@@ -21,15 +23,22 @@ func recordTime(t *testing.T, entry map[string]interface{}) time.Time {
 // assertTempRateCompleted checks what a timeline needs from a
 // TempRateCompleted: the temp rate it closes, the instant it closed, and how
 // much of the programmed duration was still to run (timeLeftSeconds, which the
-// record carries in milliseconds). tempRateId and timeLeft are
+// record carries in milliseconds). stopReason, tempRateId and timeLeft are
 // the only fields the record format carries; everything descriptive is in the
 // JSON-only extra.
 func assertTempRateCompleted(t *testing.T, entry map[string]interface{}, tempRateID int, when time.Time, timeLeftSeconds int) {
 	t.Helper()
 
 	data := fieldsOf(entry, "data")
-	if got, want := len(data), 2; got != want {
+	if got, want := len(data), 3; got != want {
 		t.Errorf("TempRateCompleted has %d wire fields, want exactly %d; has %v", got, want, data)
+	}
+	wantStopReason := state.TempRateStopReasonStopped
+	if timeLeftSeconds == 0 {
+		wantStopReason = state.TempRateStopReasonRanOut
+	}
+	if got := data["stopReason"]; got != float64(wantStopReason) {
+		t.Errorf("TempRateCompleted stopReason = %v, want %d", got, wantStopReason)
 	}
 	if got := data["tempRateId"]; got != float64(tempRateID) {
 		t.Errorf("TempRateCompleted tempRateId = %v, want the %d it closed", got, tempRateID)
