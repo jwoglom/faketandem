@@ -175,9 +175,9 @@ func (r *Router) registerHandlers() {
 	// Dynamic qualifying event status handlers
 	r.RegisterHandler(NewCurrentBasalStatusHandler(r.bridge))
 	r.RegisterHandler(NewCurrentBolusStatusHandler(r.bridge))
-	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "CurrentEGVGuiDataRequest", true))
-	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "HomeScreenMirrorRequest", true))
-	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "CGMStatusRequest", true))
+	r.RegisterHandler(NewScreenStatusHandler(r.bridge, r.settingsManager, "CurrentEGVGuiDataRequest", egvGuiData))
+	r.RegisterHandler(NewScreenStatusHandler(r.bridge, r.settingsManager, "HomeScreenMirrorRequest", homeScreenMirror))
+	r.RegisterHandler(NewScreenStatusHandler(r.bridge, r.settingsManager, "CGMStatusRequest", cgmSession))
 	r.RegisterHandler(NewNotificationStatusHandler(r.bridge, "AlertStatusRequest"))
 	// AlarmStatusRequest gets a dedicated handler rather than a static one:
 	// cliparser cannot construct AlarmStatusResponse at all (see
@@ -304,8 +304,8 @@ func (r *Router) registerHandlers() {
 	// Phase 5: Missing status query variants
 	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "PumpFeaturesV1Request", true))
 	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "PumpVersionBRequest", false))
-	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "CgmStatusV2Request", true))
-	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "CurrentEgvGuiDataV2Request", true))
+	r.RegisterHandler(NewScreenStatusHandler(r.bridge, r.settingsManager, "CgmStatusV2Request", cgmStatusV2))
+	r.RegisterHandler(NewScreenStatusHandler(r.bridge, r.settingsManager, "CurrentEgvGuiDataV2Request", egvGuiData))
 	r.RegisterHandler(NewLastBolusStatusHandler(r.bridge, "LastBolusStatusRequest"))
 	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "CGMHardwareInfoRequest", true))
 	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "CGMGlucoseAlertSettingsRequest", true))

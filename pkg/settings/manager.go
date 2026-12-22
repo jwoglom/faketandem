@@ -48,6 +48,7 @@ type ResponseConfig struct {
 // Manager manages configurable settings responses
 type Manager struct {
 	configs map[string]*ResponseConfig
+	set     map[string]bool // message types configured since startup (SetConfig)
 	mutex   sync.RWMutex
 }
 
@@ -55,6 +56,7 @@ type Manager struct {
 func NewManager() *Manager {
 	return &Manager{
 		configs: make(map[string]*ResponseConfig),
+		set:     make(map[string]bool),
 	}
 }
 
@@ -172,9 +174,18 @@ func (m *Manager) SetConfig(messageType string, config *ResponseConfig) error {
 	config.StartTime = time.Time{}
 
 	m.configs[messageType] = config
+	m.set[messageType] = true
 	log.Infof("Updated settings for %s: mode=%s", messageType, config.Mode)
 
 	return nil
+}
+
+// IsConfigured reports whether a message type's response was set with SetConfig,
+// rather than left at its default.
+func (m *Manager) IsConfigured(messageType string) bool {
+	m.mutex.RLock()
+	defer m.mutex.RUnlock()
+	return m.set[messageType]
 }
 
 // GetConfig retrieves the current configuration for a message type

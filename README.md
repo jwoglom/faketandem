@@ -318,6 +318,10 @@ Settable fields: `reservoir_units`, `battery_percent`, `battery_charging`,
 `cartridge_loaded` (see [Cartridge change, tubing and cannula
 fills](#cartridge-change-tubing-and-cannula-fills)).
 
+`HomeScreenMirrorResponse` (its basal, bolus, Control-IQ and CGM icons), `CurrentEGVGuiDataResponse`,
+`CGMStatusResponse` and their V2s follow this state too, unless their response has been set through
+`/api/settings`, which then wins.
+
 `SetPumpSoundsRequest` sets the sounds it flags in its change bitmask, and the
 next `PumpGlobalsResponse` reports them (`bolusAnnun` is pumpX2's name for the
 general sound); the CGM alert sounds have no field there and are not kept.
