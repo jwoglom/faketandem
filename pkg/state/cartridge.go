@@ -53,6 +53,8 @@ type cartridgeProcedure struct {
 	fillUnits float64
 
 	cannulaFilling bool
+	// cannulaDue is tubing filled and its cannula not yet: LoadStatus's PRIME_NUDGE.
+	cannulaDue bool
 }
 
 // CartridgeSnapshot is the cartridge procedure as the harness reports it.
@@ -76,15 +78,18 @@ type LoadStatus struct {
 	PrimeStatusID int
 }
 
-// LoadStatusResponse.LoadState ordinals, and the PrimeTubingStatus ones the emulator reports.
+// LoadStatusResponse.LoadState ordinals, and the PrimeTubingStatus and PrimeNudgeStatus ones the
+// emulator reports.
 const (
 	LoadStateChangeCartridge = 0
 	LoadStateLoadCartridge   = 1
 	LoadStatePrimeTubing     = 2
 	LoadStatePrimeCannula    = 3
+	LoadStatePrimeNudge      = 4
 
 	PrimeTubingStatusStart          = 1
 	PrimeTubingStatusEnteredCanExit = 2
+	PrimeNudgeStatusComplete        = 1
 )
 
 var loadStateNames = map[int]string{
@@ -115,8 +120,12 @@ func (ps *PumpState) loadStatusUnlocked() LoadStatus {
 		return LoadStatus{Active: true, LoadStateID: LoadStateLoadCartridge}
 	case ps.cartridge.cannulaFilling:
 		return LoadStatus{Active: true, LoadStateID: LoadStatePrimeCannula}
+	case ps.cartridge.cannulaDue:
+		return LoadStatus{LoadStateID: LoadStatePrimeNudge, PrimeStatusID: PrimeNudgeStatusComplete}
 	}
-	return LoadStatus{}
+	// With nothing open a pump reports the last step of a load, inactive (pumpX2's
+	// LoadStatusResponseTest, fillCannulaFinished). controlX2 offers Resume only then.
+	return LoadStatus{LoadStateID: LoadStatePrimeCannula}
 }
 
 // CartridgeSnapshotUnlocked is for callers already holding the state lock.
@@ -318,6 +327,7 @@ func (ps *PumpState) ExitFillTubing() (accepted bool, units float64) {
 	ps.exitWorkflowUnlocked(WorkflowFillTubing)
 	if units > 0 {
 		ps.cartridge.loaded = false
+		ps.cartridge.cannulaDue = true
 	}
 	ps.mutex.Unlock()
 
@@ -357,6 +367,7 @@ func (ps *PumpState) FinishFillCannula(units float64) bool {
 		return false
 	}
 	ps.cartridge.cannulaFilling = false
+	ps.cartridge.cannulaDue = false
 	ps.Reservoir.CurrentUnits = math.Max(ps.Reservoir.CurrentUnits-units, 0)
 	ps.mutex.Unlock()
 

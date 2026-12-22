@@ -57,6 +57,11 @@ func (h *GenericSettingsHandler) HandleMessage(msg *pumpx2.ParsedMessage, pumpSt
 		return nil, fmt.Errorf("failed to get settings response: %w", err)
 	}
 
+	return h.respond(msg, responseData)
+}
+
+// respond encodes the response to messageType with the given fields.
+func (h *GenericSettingsHandler) respond(msg *pumpx2.ParsedMessage, responseData map[string]interface{}) (*Response, error) {
 	log.Debugf("Settings response for %s: %v", h.messageType, responseData)
 
 	// Determine response type (replace "Request" with "Response"), unless a

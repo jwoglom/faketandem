@@ -14,6 +14,8 @@ import (
 const (
 	// OpcodeAlarmStatusResponse is AlarmStatusResponse (CURRENT_STATUS).
 	OpcodeAlarmStatusResponse uint8 = 71
+	// OpcodeLastBGResponse is LastBGResponse (CURRENT_STATUS).
+	OpcodeLastBGResponse uint8 = 51
 	// OpcodeReminderStatusResponse is ReminderStatusResponse (CURRENT_STATUS).
 	OpcodeReminderStatusResponse uint8 = 73
 	// OpcodeErrorResponse is ErrorResponse (CURRENT_STATUS). pumpX2 and
@@ -64,6 +66,20 @@ func BuildAlarmStatusResponse(txID uint8, alarmBitmask uint64) (*NativeMessage, 
 		Opcode: OpcodeAlarmStatusResponse,
 		TxID:   txID,
 		Cargo:  cargo,
+	})
+}
+
+// BuildLastBGResponse builds a LastBGResponse: the last BG entered in the bolus
+// calculator, its time in pump epoch seconds. The constructor cliparser picks
+// for its three fields takes a BgSource enum, which JSON cannot express.
+func BuildLastBGResponse(txID uint8, bgTimestamp uint32, bgValue uint16, bgSourceID uint8) (*NativeMessage, error) {
+	cargo := binary.LittleEndian.AppendUint32(nil, bgTimestamp)
+	cargo = binary.LittleEndian.AppendUint16(cargo, bgValue)
+
+	return NewNativeMessage("LastBGResponse", bluetooth.CharCurrentStatus, MessageSpec{
+		Opcode: OpcodeLastBGResponse,
+		TxID:   txID,
+		Cargo:  append(cargo, bgSourceID),
 	})
 }
 

@@ -426,14 +426,7 @@ func registerBolusAndBasalDefaults(manager *Manager) {
 		"raw": "00000000000000000000000000000000",
 	})
 
-	// LastBGResponse: KNOWN BROKEN. Its real constructors are (long bgTimestamp,
-	// int bgValue, int bgSourceId) and an ambiguous (long, int, BgSource enum)
-	// overload; cliparser's reflection-based constructor lookup deterministically
-	// picks the enum overload for any 3-param call and has no enum conversion
-	// support, so this always throws regardless of field names/values -- an
-	// upstream cliparser limitation, not fixable from here. Kept
-	// semantically-correct (matching the real field names) for clarity even
-	// though it's known to fail.
+	// Built by LastBGHandler: cliparser cannot reach the constructor that takes these.
 	registerConstant(manager, "LastBGRequest", map[string]interface{}{
 		"bgTimestamp": 0,
 		"bgValue":     0,
