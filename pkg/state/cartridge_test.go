@@ -38,7 +38,7 @@ func wantLoadStatus(t *testing.T, ps *PumpState, step string, active bool, loadS
 func TestLoadStatusFollowsTheCartridgeChange(t *testing.T) {
 	ps, _ := frozenSuspendedPump(t)
 
-	wantLoadStatus(t, ps, "idle", false, 0, 0)
+	wantLoadStatus(t, ps, "idle", false, LoadStatePrimeCannula, 0)
 	if !ps.EnterChangeCartridge(9) {
 		t.Fatal("change cartridge refused")
 	}
@@ -76,7 +76,7 @@ func TestLoadStatusFollowsTheTubingAndCannulaFills(t *testing.T) {
 	if accepted, units := ps.ExitFillTubing(); !accepted || units != 5 {
 		t.Fatalf("exit fill tubing accepted=%v units=%v, want 5 U at 0.5 U/s", accepted, units)
 	}
-	wantLoadStatus(t, ps, "tubing filled", false, 0, 0)
+	wantLoadStatus(t, ps, "tubing filled", false, LoadStatePrimeNudge, PrimeNudgeStatusComplete)
 
 	if !ps.StartFillCannula() {
 		t.Fatal("fill cannula refused")
@@ -85,7 +85,7 @@ func TestLoadStatusFollowsTheTubingAndCannulaFills(t *testing.T) {
 	if !ps.FinishFillCannula(0.3) {
 		t.Fatal("no prime to finish")
 	}
-	wantLoadStatus(t, ps, "done", false, 0, 0)
+	wantLoadStatus(t, ps, "done", false, LoadStatePrimeCannula, 0)
 	if got := ps.GetReservoirLevel(); math.Abs(got-244.7) > 1e-9 {
 		t.Errorf("reservoir %v, want 250 less 5 for the tubing and 0.3 for the cannula", got)
 	}

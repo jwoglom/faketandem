@@ -207,7 +207,7 @@ func (r *Router) registerHandlers() {
 	r.RegisterHandler(NewLastBolusStatusHandler(r.bridge, "LastBolusStatusV3Request"))
 	r.RegisterHandler(NewTempRateHandler(r.bridge))
 	r.RegisterHandler(NewTempRateStatusHandler(r.bridge))
-	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "LastBGRequest", true))
+	r.RegisterHandler(NewLastBGHandler(r.settingsManager))
 	r.RegisterHandler(NewGenericSettingsHandler(r.bridge, r.settingsManager, "BolusPermissionChangeReasonRequest", true))
 
 	// Global pump settings handlers

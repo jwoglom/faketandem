@@ -630,7 +630,9 @@ curl -X PUT http://127.0.0.1:8080/api/state -d '{"cartridge_loaded":true}'
   in change cartridge mode; `LOAD_CARTRIDGE` from the exit until a tubing fill
   takes insulin; `PRIME_TUBING` in fill tubing mode, with prime status `START`
   while the button is held and `ENTERED_CAN_EXIT` otherwise; `PRIME_CANNULA`
-  while a cannula fill runs; and not loading otherwise. While a new cartridge
+  while a cannula fill runs. With nothing open it is not loading: `PRIME_NUDGE`
+  with status `COMPLETE` once tubing is filled and its cannula is not, and
+  `PRIME_CANNULA` otherwise. While a new cartridge
   waits for its tubing fill the pump refuses `EnterChangeCartridgeModeRequest`,
   as a Mobi did after an exit it took as the new cartridge being in, so a
   driver's resume-at-swap and finish-at-tubing-fill paths can both be reached.
